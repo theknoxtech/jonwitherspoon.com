@@ -47,3 +47,5 @@ Re-read at the start of every stage; update at the end of every stage.
 - 2026-11-25: Stage 1: launching Recon batch 1 and the three design specialists (round 1).
 - 2026-11-25: Stage 1: round 1 done (council/round-1-*.md), recon 01 and 02 saved, CVE report saved (nothing blocks; two conditions hold: no remote images, no AVIF; Vite 7.3.8, sharp 0.34.5). Launching round 2.
 - 2026-11-25: Stage 1 done (2 rounds, all three specialists). Stage 2: plan written at docs/plans/proposed/2026-11-25-az-104-study.md. Next: advisor consult, commit, then Recon fact packs, then prototype build.
+- 2026-11-25: Stage 2: advisor consulted; plan fixed (real baseline, testable AC4 and AC9, LF-normalised build check, Python path via AZ104_PYTHON, lab prerequisites). Plan committed (e16b3ea).
+- 2026-11-25: Stage 3 prep: five Recon fact packs saved (recon/03 to 07: identities, storage, compute, networking, monitor). A first attempt to copy three of them by an extraction agent failed (agent transcripts were empty); the orchestrator wrote them from the reports. Next: launch developers.
