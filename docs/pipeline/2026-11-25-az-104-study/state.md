@@ -7,25 +7,43 @@ Re-read at the start of every stage; update at the end of every stage.
 | Request | AZ-104 study plan and labs as Word documents, plus an MD-102-style AZ-104 practice app, previewable locally before deploy |
 | Size | Normal: a multi-file feature that copies an existing, documented app pattern (new project size avoided because the design is largely fixed) |
 | Exposure | Public: the app is served from jonwitherspoon.com (project CLAUDE.md says Public); Critical, High and Medium findings block the merge |
-| Stage | 0 Size (stopped at a safety stop, see below) |
-| Design round | 0 |
+| Stage | 2 Plan (advisor consulted; next: commit, Recon fact packs, prototype) |
+| Design round | 2 |
 | Prompt 1 (prototype review) | Not yet |
-| Mockup review (visual work only) | Not yet (the app copies the MD-102 look, so the mockup is the existing app unless Jon wants a change) |
-| Plan | not written yet |
+| Mockup review (visual work only) | Skipped: see Decided for Jon |
+| Plan | `docs/plans/proposed/2026-11-25-az-104-study.md` |
 | Branch | `plan/az-104-study` (cut from `origin/dev`; there is no local `dev`) |
 | Base commit | 8a2700decf9c10fb8f235b3140bfe071f1e18d23 |
-| Work split | Not decided |
+| Work split | Front-end: app.html, site.json, tests/site.test.mjs. Back-end A: h.js, store.js, build.mjs, tests, .gitignore, CLAUDE.md. B: docs/study/az-104/*. C: d1.js to d5.js |
 | QC failed rounds | 0 of 3 |
 | Security review | Not yet |
 | Logged for later | 0 (Critical 0, High 0, Medium 0, Low 0, Info 0) |
-| Waiting on Jon for | Install approval (see Log) |
+| Waiting on Jon for | Nothing (installs approved) |
 
 ## Decided for Jon
 
 - Branch cut from `origin/dev` after `git fetch`, because no local `dev` exists. Upstream tracking was removed so a plain push cannot hit `dev`.
 - New app goes in `exam_apps/az-104/` (the site build copies each top-level `.html` there automatically). The Word documents go in `docs/study/az-104/`, which the site build never publishes.
 
+- Mockup stage skipped: the look is the existing MD-102 look; Jon reviews the real prototype.
+- Word documents in `docs/study/az-104/` (not deployed). One lab source: `labs.json` (Node and Python read JSON natively).
+- Escape rule: all store-derived values escaped and `cleanBackup` validates first; static authored content not re-audited line by line.
+- Resource groups `rg-az104-labNN`; lab region East US 2; backup cap 512 KB; "clean-up not done" list dropped from the prototype.
+- All 13 labs written in full in the prototype (the Word lab guide is Jon's first-named deliverable); question bank about 100 until approval.
+- Question and lab facts only from Recon fact packs (developers have no web).
+- AZ-104 status stays `in-progress` on the Labs page until the full bank.
+- Exam assumed about 12 weeks out; paid courses in Word only; `.docx` committed; Astro 7 upgrade stays a separate plan.
+- Python for the Word files: the scratchpad venv (outside the repo) is passed as `AZ104_PYTHON` to developer B and QC.
+
+## Baseline (before any change, Windows, base commit 8a2700d)
+
+`npm run build` ok. `node --test "tests/*.test.mjs"`: 227 tests, 211 pass, 15 fail. Pre-existing failures, not this run's: tests 5 to 14 (blog and article build tests), 46 (dist hygiene), 52 (lab folder copy edge), 70 and 71 (placeholder guard), 112 (marked TODO), 160 (secrets scan, long opaque strings).
+
 ## Log
 
 - 2026-11-25: Stage 0: branch cut, run folder created.
 - 2026-11-25: Stage 0: SAFETY STOP. This Windows machine has no Node, no working Python (only the Microsoft Store stub), no pandoc, no LibreOffice, and the repo has no `node_modules`. Building the app (`assemble.sh` needs node and python), writing the Word documents, and previewing the Astro site locally (`npm install`, `npm run dev`) all need installs. Asked Jon.
+- 2026-11-25: Stage 0: Jon approved installs. Installed Node 22.23.5 and Python 3.12.10 (winget), ran `npm ci` in the repo (node_modules is git-ignored), made a python-docx virtual environment in the session scratchpad (outside the repo). `npm ci` reported audit warnings; the security review will look at them.
+- 2026-11-25: Stage 1: launching Recon batch 1 and the three design specialists (round 1).
+- 2026-11-25: Stage 1: round 1 done (council/round-1-*.md), recon 01 and 02 saved, CVE report saved (nothing blocks; two conditions hold: no remote images, no AVIF; Vite 7.3.8, sharp 0.34.5). Launching round 2.
+- 2026-11-25: Stage 1 done (2 rounds, all three specialists). Stage 2: plan written at docs/plans/proposed/2026-11-25-az-104-study.md. Next: advisor consult, commit, then Recon fact packs, then prototype build.
