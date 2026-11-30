@@ -1,9 +1,9 @@
-<title>MD-102 Practice Lab</title>
+<title>AZ-104 Practice Lab</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* Layout: one narrow column, three tabs (Practice, Study plan, Progress). Cool slate paper, deep-cyan accent, one hue per exam domain. */
+/* Layout: one narrow column, four tabs (Practice, Labs, Study plan, Progress). Cool slate paper, deep-cyan accent, one hue per exam domain. */
 :root{
   --bg:#eef1f4; --surface:#ffffff; --ink:#162230; --muted:#566878; --line:#d3dbe3; --soft:#e3e9ef;
   --accent:#0b5d76; --accent-ink:#ffffff; --accent-soft:#d9eaf0;
@@ -158,6 +158,12 @@ details.lab .lt{min-width:0}
 .lsteps input{margin-top:3px;flex-shrink:0}
 .lsteps li.done span{color:var(--muted);text-decoration:line-through}
 .flagnote{margin-top:12px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--soft);font-size:13.5px}
+.flagnote.cost{border-left-color:var(--warn);background:var(--soft);font-weight:500}
+.lsteps pre{flex:1;min-width:0;margin:0;padding:6px 8px;background:var(--soft);border-radius:6px;font:12.5px/1.45 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.lsteps li.done pre{opacity:.55}
+.brk{border-left:3px solid var(--bad);padding:2px 0 2px 12px;margin:10px 0}
+.brk details{margin-top:6px}
+.brk summary{cursor:pointer;color:var(--accent)}
 #impfile{max-width:100%}
 [hidden]{display:none!important}
 </style>
@@ -165,14 +171,14 @@ details.lab .lt{min-width:0}
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="eyebrow">Exam MD-102 · outline of Oct 27, 2026</div>
-      <h1>MD-102 Practice Lab</h1>
-      <p>Managing and Securing Microsoft 365 Endpoints by using Intune. Questions follow the official skills-measured outline and its weights.</p>
+      <div class="eyebrow">Exam AZ-104 · outline of April 17, 2026</div>
+      <h1>AZ-104 Practice Lab</h1>
+      <p>Microsoft Azure Administrator. Questions follow the official skills-measured outline and its weights.</p>
     </div>
     <div class="count" id="countdown"></div>
   </header>
   <nav class="tabs" role="tablist" id="tabs">
-    <button role="tab" data-tab="practice">Home</button>
+    <button role="tab" data-tab="practice">Practice</button>
     <button role="tab" data-tab="labs">Labs</button>
     <button role="tab" data-tab="plan">Study plan</button>
     <button role="tab" data-tab="progress">Progress</button>
@@ -184,23 +190,32 @@ details.lab .lt{min-width:0}
 /*__DATA__*/
 
 const DOM = {
-  1: {name:'Prepare infrastructure for devices', short:'Prepare infrastructure', range:'20–25%', w:.22, v:'var(--d1)'},
-  2: {name:'Manage and maintain devices', short:'Manage and maintain', range:'25–30%', w:.27, v:'var(--d2)'},
-  3: {name:'Protect devices', short:'Protect devices', range:'15–20%', w:.18, v:'var(--d3)'},
-  4: {name:'Manage and secure applications', short:'Apps', range:'15–20%', w:.18, v:'var(--d4)'},
-  5: {name:'Optimize endpoint operations', short:'Optimize operations', range:'10–15%', w:.13, v:'var(--d5)'}
+  1: {name:'Manage Azure identities and governance', short:'Identities and governance', range:'20–25%', w:.24, v:'var(--d1)'},
+  2: {name:'Implement and manage storage', short:'Storage', range:'15–20%', w:.19, v:'var(--d2)'},
+  3: {name:'Deploy and manage Azure compute resources', short:'Compute', range:'20–25%', w:.24, v:'var(--d3)'},
+  4: {name:'Implement and manage virtual networking', short:'Networking', range:'15–20%', w:.19, v:'var(--d4)'},
+  5: {name:'Monitor and maintain Azure resources', short:'Monitor and maintain', range:'10–15%', w:.14, v:'var(--d5)'}
 };
 const DIDS = [1,2,3,4,5];
-const KEY = 'md102.lab.v1';
-let store = {attempts:[], q:{}, plan:{}, lab:{}};
-try { const s = localStorage.getItem(KEY); if (s) store = Object.assign({attempts:[], q:{}, plan:{}, lab:{}}, JSON.parse(s)); } catch (e) {}
-if (!store.lab) store.lab = {};
+const KEY = 'az104.lab.v1';
+const QIDS = Q.map(q => q.id);
+const freshStore = () => ({attempts:[], q:{}, plan:{}, lab:{}});
+/* cleanBackup (store.js) validates and rebuilds a store from text; null means reject. Every restore path goes through here. */
+function parseBackup(text, keepRun){
+  const o = cleanBackup(text, QIDS, {keepRun:!!keepRun});
+  if (!o) return null;
+  if (!o.attempts) o.attempts = [];
+  ['q', 'plan', 'lab'].forEach(k => { if (!o[k]) o[k] = {}; });
+  return o;
+}
+let store = freshStore();
+try { const s = localStorage.getItem(KEY); if (s) store = parseBackup(s, true) || freshStore(); } catch (e) {}
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
 /* ---------- save and resume an unfinished quiz ---------- */
 function persistRun(){
   try {
     if (!S) return;
-    store.run = {mode:S.mode, label:S.label, i:S.i, instant:S.instant, limit:S.limit, left:S.left, checked:S.checked, started:S.started, saved:Date.now(), endless:!!S.endless, pickId:S.pickId || '',
+    store.run = {mode:S.mode, label:String(S.label).slice(0, 80), i:S.i, instant:S.instant, limit:S.limit, left:S.left, checked:S.checked, started:S.started, saved:Date.now(), endless:!!S.endless, pickId:S.pickId || '',
       items:S.items.map(it => ({id:it.q.id, type:it.type || '', opts:it.opts ? it.opts.map(o => ({t:o.t, ok:o.ok})) : null, pool:it.pool || null, seq:it.seq || null, picked:it.picked || [], done:it.done, ok:it.ok}))};
     save();
   } catch (e) {}
@@ -222,7 +237,7 @@ function resumeCard(){
   const r = store.run;
   if (!r || !r.items || !r.items.length) return '';
   const done = r.items.filter(x => x.done).length;
-  return '<section class="panel" style="margin-bottom:16px"><div class="eyebrow">Saved quiz</div><h2>Resume: ' + esc(r.label) + '</h2><p>' + done + ' of ' + r.items.length + ' answered. Saved ' + esc(new Date(r.saved).toLocaleString()) + '. Starting a different quiz replaces it.</p><div class="row"><button class="btn" data-act="resume">Resume</button><button class="btn ghost" data-act="discardrun">Discard</button></div></section>';
+  return '<section class="panel" style="margin-bottom:16px"><div class="eyebrow">Saved quiz</div><h2>Resume: ' + esc(r.label) + '</h2><p>' + esc(String(done)) + ' of ' + esc(String(r.items.length)) + ' answered. Saved ' + esc(new Date(r.saved).toLocaleString()) + '. Starting a different quiz replaces it.</p><div class="row"><button class="btn" data-act="resume">Resume</button><button class="btn ghost" data-act="discardrun">Discard</button></div></section>';
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') persistRun(); });
 window.addEventListener('pagehide', persistRun);
@@ -231,7 +246,7 @@ const $ = (s, r) => (r || document).querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const vis = q => {
   if (!q.v) return '';
-  return '<div class="mock" role="img" aria-label="Mock-up of app protection policy settings"><div class="cap">' + esc(q.vc || 'Policy settings as configured (mock-up)') + '</div><table>' +
+  return '<div class="mock" role="img" aria-label="Mock-up of portal settings"><div class="cap">' + esc(q.vc || 'Settings as configured (mock-up)') + '</div><table>' +
     q.v.map(r => r[0] === '#' ? '<tr class="h"><td colspan="2">' + esc(r[1]) + '</td></tr>' :
       '<tr' + (r[3] ? ' class="dim"' : '') + '><td class="l i' + (r[2] || 0) + '">' + esc(r[0]) + '</td><td class="v"><span>' + esc(r[1]) + '</span></td></tr>').join('') + '</table></div>';
 };
@@ -241,14 +256,21 @@ const pct = (r, t) => t ? Math.round(100 * r / t) : 0;
 let tab = 'practice', view = 'home', S = null, last = null, timer = null;
 
 /* ---------- countdown ---------- */
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+/* until the learner picks a date, assume the exam is 12 weeks after the plan start (or after today) */
+function defaultExam(){
+  const p = store.planStart ? store.planStart.split('-').map(Number) : null, b = p ? new Date(p[0], p[1] - 1, p[2]) : new Date();
+  b.setDate(b.getDate() + 83);
+  return ymd(b);
+}
 function examDate(){
-  const v = store.exam || '2026-11-21', p = v.split('-').map(Number);
+  const v = store.exam || defaultExam(), p = v.split('-').map(Number);
   return new Date(p[0], p[1] - 1, p[2], 23, 59, 59);
 }
 function countdown(){
   const end = examDate(), now = new Date();
   const d = Math.max(0, Math.ceil((end - now) / 86400000));
-  $('#countdown').innerHTML = '<b>' + d + '</b>days to ' + end.toLocaleDateString(undefined, {month:'short', day:'numeric'});
+  $('#countdown').innerHTML = '<b>' + esc(String(d)) + '</b>days to ' + esc(end.toLocaleDateString(undefined, {month:'short', day:'numeric'}));
 }
 
 /* ---------- session building ---------- */
@@ -258,10 +280,11 @@ function buildItem(q){
   const opts = shuffle(q.c.map(t => ({t, ok:true})).concat(q.w.map(t => ({t, ok:false}))));
   return {q, opts, picked:[], done:false, ok:false};
 }
+/* largest-remainder split of n questions by domain weight, so the counts always add up to n */
 function alloc(n){
-  const a = {}; let used = 0;
-  [1,2,3,4].forEach(d => { a[d] = Math.round(n * DOM[d].w); used += a[d]; });
-  a[5] = n - used;
+  const a = {}, ex = d => n * DOM[d].w + 1e-9; let left = n;
+  DIDS.forEach(d => { a[d] = Math.floor(ex(d)); left -= a[d]; });
+  DIDS.slice().sort((x, y) => (ex(y) - a[y]) - (ex(x) - a[x])).slice(0, left).forEach(d => { a[d]++; });
   return a;
 }
 function pickDiagnostic(n){
@@ -382,7 +405,7 @@ function finish(){
   const right = done.filter(i => i.ok).length;
   last = {ts:Date.now(), mode:S.mode, label:S.label, right, total:done.length, planned:S.items.length, dom, top, items:S.items, secs:Math.round((Date.now() - S.started) / 1000)};
   if (done.length){
-    store.attempts.push({ts:last.ts, mode:S.mode, label:S.label, right, total:done.length, dom});
+    store.attempts.push({ts:last.ts, mode:S.mode, label:String(S.label).slice(0, 80), right, total:done.length, dom});
     store.attempts = store.attempts.slice(-60);
     save();
   }
@@ -397,22 +420,29 @@ function topicList(){
 }
 function seenCount(){ return Q.filter(q => qStats(q.id).seen > 0).length; }
 
-const SEQ_NAMES = ['Autopilot hybrid join (user-driven)', 'Hybrid join with GPO auto-enrollment', 'iPhone enrollment with ADE', 'Apple MDM push certificate', 'Android fully managed by QR code', 'Windows LAPS rollout', 'App protection for unenrolled phones', 'Win32 app deployment', 'Microsoft 365 Apps with Visio', 'Multi Admin Approval', 'Cloud PKI with SCEP', 'Autopilot device preparation (Entra join)', 'Automatic enrollment at Entra join', 'Bulk enrollment with a provisioning package', 'Win32 app deployment (wizard order)', 'Helpdesk access with scope tags', 'Autopilot Entra join (user-driven)', 'Windows 365 Cloud PC provisioning'];
+const SEQ_NAMES = [];
+const HAS_SEQ = Q.some(q => q.type === 'order');
+/* one line when the bank cannot fill a mock (50) or diagnostic (60) draw in some domain */
+function bankNotice(){
+  const need = alloc(60), have = d => Q.filter(q => q.d === d && q.type !== 'order').length;
+  if (!DIDS.some(d => have(d) < need[d])) return '';
+  return '<p class="note flag" style="margin-bottom:16px">Bank has ' + esc(String(Q.length)) + ' questions; mock uses all of them in any domain that has fewer than a full draw.</p>';
+}
 function seqList(){ return Q.filter(q => q.type === 'order').map((q, i) => ({q, n:(i + 1) + '. ' + (SEQ_NAMES[i] || q.q.slice(0, 60))})); }
 function homeView(){
   const missed = Q.filter(q => qStats(q.id).last === false).length;
   const tl = topicList();
   const topOpts = DIDS.map(d => '<optgroup label="Domain ' + d + ': ' + esc(DOM[d].short) + '">' +
     tl.filter(x => x.d === d).map(x => '<option value="' + esc(x.t) + '">' + esc(x.t) + ' (' + x.n + ')</option>').join('') + '</optgroup>').join('');
-  return resumeCard() +
+  return resumeCard() + bankNotice() +
   '<div class="grid">' +
-    '<section class="panel mode"><h2>Baseline diagnostic</h2><p>60 questions drawn across all five domains in exam proportion, with every topic covered at least once. Answers are shown at the end. Multiple choice only; step-ordering practice lives in Setup sequences. Start here to see what you know and what you don\'t.</p><div class="meta">60 questions · about 50 min · no clock</div><div><button class="btn" data-act="start" data-mode="diagnostic">Start diagnostic</button></div></section>' +
-    '<section class="panel mode"><h2>Full practice exam</h2><p>50 questions, weighted like the real outline, with a 100-minute clock. No feedback until the end. Multiple choice only; step-ordering practice lives in Setup sequences.</p><div class="meta">50 questions · 100 min</div><div><button class="btn" data-act="start" data-mode="mock">Start practice exam</button></div></section>' +
+    '<section class="panel mode"><h2>Baseline diagnostic</h2><p>60 questions drawn across all five domains in exam proportion, with every topic covered at least once. Answers are shown at the end. Start here to see what you know and what you don\'t.</p><div class="meta">60 questions · about 50 min · no clock</div><div><button class="btn" data-act="start" data-mode="diagnostic">Start diagnostic</button></div></section>' +
+    '<section class="panel mode"><h2>Full practice exam</h2><p>50 questions, weighted like the real outline, with a 100-minute clock. No feedback until the end.</p><div class="meta">50 questions · 100 min</div><div><button class="btn" data-act="start" data-mode="mock">Start practice exam</button></div></section>' +
     '<section class="panel mode"><h2>Weakest domains focus</h2><p>20 questions from your two lowest-scoring domains (Domains ' + weakDomains().join(' and ') + ' right now; until you have 10 or more answers per domain it leans on the heaviest exam domains), favoring ones you missed or have not seen. Feedback after every question.</p><div class="meta">20 questions · instant feedback</div><div><button class="btn" data-act="start" data-mode="weak14">Start focus drill</button></div></section>' +
-    '<section class="panel mode"><h2>Setup sequences</h2><p>Put steps in the order Microsoft documents them: hybrid join, Autopilot hybrid join, ADE, push certificate, LAPS, Win32 and more.</p><div class="meta">' + Q.filter(q => q.type === 'order').length + ' sequences · some steps are distractors</div><div class="row"><button class="btn" data-act="start" data-mode="seq">Practice sequences</button></div>' +
-      '<div class="stack" style="margin-top:12px"><label for="selSeq" class="note">Or repeat them one at a time, as often as you like:</label><select id="selSeq" style="max-width:100%"><option value="">A different random sequence each round</option>' + seqList().map(x => '<option value="' + x.q.id + '">' + esc(x.n) + '</option>').join('') + '</select><div><button class="btn ghost sm" data-act="seqloop">Start endless practice</button></div></div></section>' +
+    (HAS_SEQ ? '<section class="panel mode"><h2>Setup sequences</h2><p>Put steps in the order Microsoft documents them.</p><div class="meta">' + Q.filter(q => q.type === 'order').length + ' sequences · some steps are distractors</div><div class="row"><button class="btn" data-act="start" data-mode="seq">Practice sequences</button></div>' +
+      '<div class="stack" style="margin-top:12px"><label for="selSeq" class="note">Or repeat them one at a time, as often as you like:</label><select id="selSeq" style="max-width:100%"><option value="">A different random sequence each round</option>' + seqList().map(x => '<option value="' + x.q.id + '">' + esc(x.n) + '</option>').join('') + '</select><div><button class="btn ghost sm" data-act="seqloop">Start endless practice</button></div></div></section>' : '') +
     '<section class="panel mode"><h2>Weak-spot drill</h2><p>20 questions chosen from what you have missed or not yet seen. Feedback after every question.</p><div class="meta">20 questions · instant feedback</div><div><button class="btn" data-act="start" data-mode="weak">Drill weak spots</button></div></section>' +
-    '<section class="panel mode"><h2>Missed questions</h2><p>Replay every question you last got wrong until none are left.</p><div class="meta">' + missed + ' waiting</div><div><button class="btn" data-act="start" data-mode="missed"' + (missed ? '' : ' disabled') + '>Replay missed</button></div></section>' +
+    '<section class="panel mode"><h2>Missed questions</h2><p>Replay every question you last got wrong until none are left.</p><div class="meta">' + esc(String(missed)) + ' waiting</div><div><button class="btn" data-act="start" data-mode="missed"' + (missed ? '' : ' disabled') + '>Replay missed</button></div></section>' +
   '</div>' +
   '<section class="panel stack sec"><h2>Study one area</h2>' +
     '<div class="row"><label for="selCount" class="note">Questions</label><select id="selCount">' + [10, 20, 30, 50, 100, 0].map(n => '<option value="' + n + '"' + ((store.drillN || 0) === n ? ' selected' : '') + '>' + (n ? n : 'All in the area') + '</option>').join('') + '</select><span class="note">A random set each time, if the area has more than this.</span></div>' +
@@ -453,7 +483,7 @@ function qView(){
   }).join('');
   let fb = '';
   if (S.checked){
-    fb = '<div class="fb' + (it.ok ? '' : ' bad') + '"><b>' + (it.ok ? 'Correct' : 'Not quite') + '</b>' + esc(it.q.e) + (it.q.l ? '<br><a href="' + esc(it.q.l) + '" target="_blank" rel="noopener">Read on Microsoft Learn</a>' : '') + '</div>';
+    fb = '<div class="fb' + (it.ok ? '' : ' bad') + '"><b>' + (it.ok ? 'Correct' : 'Not quite') + '</b>' + esc(it.q.e) + (it.q.l ? '<br><a href="' + esc(it.q.l) + '" target="_blank" rel="noopener noreferrer">Read on Microsoft Learn</a>' : '') + '</div>';
   }
   const act = S.checked
     ? '<button class="btn" data-act="next">' + (S.i >= n - 1 ? 'See results' : 'Next question') + '</button>'
@@ -471,7 +501,7 @@ function qView(){
 function qOrderView(){
   const it = S.items[S.i], n = S.items.length;
   let fb = '';
-  if (S.checked) fb = '<div class="fb' + (it.ok ? '' : ' bad') + '"><b>' + (it.ok ? 'Correct order' : 'Not quite') + '</b>' + esc(it.q.e) + (it.q.l ? '<br><a href="' + esc(it.q.l) + '" target="_blank" rel="noopener">Read on Microsoft Learn</a>' : '') + '</div>';
+  if (S.checked) fb = '<div class="fb' + (it.ok ? '' : ' bad') + '"><b>' + (it.ok ? 'Correct order' : 'Not quite') + '</b>' + esc(it.q.e) + (it.q.l ? '<br><a href="' + esc(it.q.l) + '" target="_blank" rel="noopener noreferrer">Read on Microsoft Learn</a>' : '') + '</div>';
   const act = S.checked
     ? (S.endless ? '<button class="btn" data-act="next">' + (S.pickId ? 'Go again' : 'Next sequence') + '</button>' : '<button class="btn" data-act="next">' + (S.i >= n - 1 ? 'See results' : 'Next question') + '</button>') + '<button class="btn ghost" data-act="again">Try this one again</button>'
     : '<button class="btn" data-act="submit"' + (it.seq.length ? '' : ' disabled') + '>' + (S.instant ? 'Check order' : (S.i >= n - 1 ? 'Finish' : 'Next')) + '</button>';
@@ -487,7 +517,7 @@ function qOrderView(){
 function domBars(dom){
   return DIDS.map(d => {
     const r = dom[d][0], t = dom[d][1], p = pct(r, t);
-    return '<div class="dom"><div class="nm">' + d + '. ' + esc(DOM[d].short) + '<small>Exam weight ' + DOM[d].range + ' · ' + r + ' of ' + t + '</small></div><div class="pc">' + (t ? p + '%' : 'n/a') + '</div><div class="meter"><i style="width:' + p + '%;background:' + DOM[d].v + '"></i><u title="80% target"></u></div></div>';
+    return '<div class="dom"><div class="nm">' + d + '. ' + esc(DOM[d].short) + '<small>Exam weight ' + DOM[d].range + ' · ' + esc(String(r)) + ' of ' + esc(String(t)) + '</small></div><div class="pc">' + (t ? esc(String(p)) + '%' : 'n/a') + '</div><div class="meter"><i style="width:' + esc(String(p)) + '%;background:' + DOM[d].v + '"></i><u title="80% target"></u></div></div>';
   }).join('');
 }
 
@@ -504,7 +534,7 @@ function resultView(){
     const co = i.opts.filter(o => o.ok).map(o => esc(o.t)).join('; ');
     return '<div class="rev"><span class="chip d' + i.q.d + '">Domain ' + i.q.d + '</span> <span class="note">' + esc(i.q.t) + '</span><p class="q">' + esc(i.q.q) + '</p>' + vis(i.q) +
       '<p class="ans"><span>YOU</span>' + ch + '</p><p class="ans"><span>CORRECT</span>' + co + '</p>' +
-      '<p class="note" style="margin-top:6px">' + esc(i.q.e) + (i.q.l ? ' <a href="' + esc(i.q.l) + '" target="_blank" rel="noopener">Learn</a>' : '') + '</p></div>';
+      '<p class="note" style="margin-top:6px">' + esc(i.q.e) + (i.q.l ? ' <a href="' + esc(i.q.l) + '" target="_blank" rel="noopener noreferrer">Learn</a>' : '') + '</p></div>';
   }).join('');
   return '' +
   '<section class="panel"><div class="eyebrow">' + esc(R.label) + (R.mode === 'mock' || R.mode === 'diagnostic' ? ' · answers shown below' : '') + '</div>' +
@@ -524,9 +554,9 @@ function progressView(){
     const s = qStats(q.id); dom[q.d][0] += s.right; dom[q.d][1] += s.seen;
     const t = top[q.t] || (top[q.t] = {d:q.d, r:0, n:0}); t.r += s.right; t.n += s.seen;
   });
-  const att = store.attempts.slice().reverse().slice(0, 12).map(a => '<tr><td class="mono">' + new Date(a.ts).toLocaleDateString(undefined, {month:'short', day:'numeric'}) + '</td><td>' + esc(a.label) + '</td><td class="n">' + a.right + '/' + a.total + '</td><td class="n">' + pct(a.right, a.total) + '%</td></tr>').join('');
+  const att = store.attempts.slice().reverse().slice(0, 12).map(a => '<tr><td class="mono">' + esc(new Date(a.ts).toLocaleDateString(undefined, {month:'short', day:'numeric'})) + '</td><td>' + esc(a.label) + '</td><td class="n">' + esc(String(a.right)) + '/' + esc(String(a.total)) + '</td><td class="n">' + esc(String(pct(a.right, a.total))) + '%</td></tr>').join('');
   const tr = Object.keys(top).map(t => ({t, d:top[t].d, r:top[t].r, n:top[t].n})).sort((a, b) => (a.n ? a.r / a.n : -1) - (b.n ? b.r / b.n : -1));
-  const trows = tr.map(x => '<tr><td>' + esc(x.t) + '</td><td><span class="chip d' + x.d + '">D' + x.d + '</span></td><td class="n">' + (x.n ? pct(x.r, x.n) + '%' : 'not seen') + '</td><td class="n">' + x.n + '</td></tr>').join('');
+  const trows = tr.map(x => '<tr><td>' + esc(x.t) + '</td><td><span class="chip d' + x.d + '">D' + x.d + '</span></td><td class="n">' + (x.n ? esc(String(pct(x.r, x.n))) + '%' : 'not seen') + '</td><td class="n">' + esc(String(x.n)) + '</td></tr>').join('');
   return '' +
   '<h2>Lifetime accuracy by domain</h2><section class="panel" style="margin-top:10px">' + domBars(dom) + '<p class="note">Counts every answer you have given, so early misses stay in the average. Use the Missed questions mode to clear them.</p></section>' +
   '<h2 class="sec">Topics, weakest first</h2><section class="panel scroll"><table class="tbl"><thead><tr><th>Topic</th><th>Domain</th><th class="n">Accuracy</th><th class="n">Answers</th></tr></thead><tbody>' + trows + '</tbody></table></section>' +
@@ -539,96 +569,104 @@ function progressView(){
 }
 
 /* ---------- plan ---------- */
+const LP = (title, slug) => [title, 'https://learn.microsoft.com/en-us/training/paths/' + slug + '/'];
+const STUDY_GUIDE = ['AZ-104 study guide (skills measured)', 'https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-104'];
+const PRACTICE_ASSESSMENT = ['Free practice assessment', 'https://aka.ms/AZ104-PA'];
+const EXAM_SANDBOX = ['Exam sandbox', 'https://aka.ms/examdemo'];
+const LAB_REPO = ['Microsoft Learning AZ-104 labs', 'https://github.com/MicrosoftLearning/AZ-104-MicrosoftAzureAdministrator'];
+/* twelve phases; the plan tab stretches or merges them to fit the days left before the exam */
 const WEEKS = [
-  {when:'Oct 27 – Nov 2', title:'Baseline and enrollment basics', d:1, items:[
+  {title:'Prerequisites, Lab 0 and a baseline', d:0, items:[
     'Take the 60-question baseline diagnostic on day one and note your three weakest topics',
-    'Run the Weakest domains focus until you get every question right twice',
-    'Join types: Entra join vs hybrid join vs registered, MDM user scope, automatic enrollment',
-    'Enrollment by platform: Apple ADE and User Enrollment, Android Enterprise scenarios, Knox',
-    'Enrollment restrictions: priority order, device limits, what a change does to existing devices',
-    'Run the Learn free practice assessment once so you have a second reading on your gaps'],
-   ref:[['MD-102 exam page','https://learn.microsoft.com/credentials/certifications/exams/md-102/'],['Exam sandbox','https://aka.ms/examdemo']]},
-  {when:'Nov 3 – Nov 9', title:'Roles, approvals and identity', d:1, items:[
-    'RBAC: scope groups vs scope tags, custom roles, the Windows 365 Administrator role',
-    'Multi Admin Approval: which resources, approver group rules, the requester completes the change',
-    'LAPS: policy, who can read the password, the remote task permission, lost with the device object',
-    'Compliance policy settings that close gaps (no policy assigned) and how they pair with Conditional Access',
+    'Lab 0: protect your wallet (check the subscription, set a budget, learn the clean-up habit) on the Labs tab',
+    'Work through the prerequisites learning path',
+    'Read the study guide once so you know the five domains and their weights'],
+   ref:[LP('Prerequisites path', 'az-104-administrator-prerequisites'), STUDY_GUIDE, LAB_REPO]},
+  {title:'Users, groups, licensing and self-service password reset', d:1, items:[
+    'Users and groups: assigned and dynamic membership, guests, which roles can create users',
+    'Licensing by group, usage location errors, and which features need Entra ID P1 or P2',
+    'Self-service password reset: who can use it, methods, and the Authentication methods policy',
+    'Lab 1 (Entra users, groups and SSPR) on the Labs tab'],
+   ref:[LP('Identities and governance path', 'az-104-manage-identities-governance')]},
+  {title:'Role-based access, policy, locks and cost', d:1, items:[
+    'Role-based access control: scopes, inheritance, custom roles, and the limits that cause errors',
+    'Azure Policy: effects, initiatives, exclusions, how long an assignment takes to evaluate',
+    'Resource locks, tags, management groups and budgets',
+    'Lab 2 (RBAC and a custom role) and Lab 3 (policy, locks and tags) on the Labs tab',
     'Drill every Domain 1 topic under 80%'],
-   ref:[['Multi Admin Approval','https://learn.microsoft.com/intune/fundamentals/role-based-access-control/multi-admin-approval']]},
-  {when:'Nov 10 – Nov 16', title:'Autopilot and the Enrollment Status Page', d:2, items:[
-    'Classic Autopilot: user-driven, self-deploying, pre-provisioning, hardware hash, deployment profiles',
-    'Autopilot device preparation: policy, user group, static device group owned by the Intune Provisioning Client',
-    'ESP blocking, Windows settings backup and restore (formerly Windows Backup for Organizations) at OOBE',
-    'Autopilot Reset vs Fresh Start vs Wipe vs Retire',
-    'Build one device preparation policy in a lab tenant if you can'],
-   ref:[['Autopilot device preparation','https://learn.microsoft.com/autopilot/device-preparation/overview']]},
-  {when:'Nov 17 – Nov 23', title:'Configuration, updates and Windows 365', d:2, items:[
-    'Settings catalog, templates, filters vs scope tags, assignment filters on device properties',
-    'Group Policy analytics and importing custom ADMX',
-    'Update rings, feature update policies, expedite, hotpatch, Windows Autopatch',
-    'Windows 365: provisioning policy, Microsoft-hosted vs your own network, Remote Help licensing',
-    'Device query and bulk device actions'],
-   ref:[['Hotpatch in Intune','https://learn.microsoft.com/intune/device-updates/windows/configure-hotpatch']]},
-  {when:'Nov 24 – Nov 30', title:'Compliance, baselines and encryption', d:3, items:[
-    'Compliance: grace periods, actions for noncompliance, risk score from Defender for Endpoint',
-    'Conditional Access grants: compliant device, app protection policy, and the retired approved client app grant',
-    'Security baselines: versions do not update themselves, conflict reporting',
-    'BitLocker: disk encryption policy, recovery key location, key rotation',
-    'Take a 50-question mock exam at the end of the week'],
-   ref:[['Security baselines','https://learn.microsoft.com/intune/device-security/security-baselines/configure-baselines']]},
-  {when:'Dec 1 – Dec 7', title:'Intune Suite and Defender', d:3, items:[
-    'Endpoint Privilege Management: automatic, user confirmed, support approved',
-    'Cloud PKI: root and issuing CAs, bring your own CA, SCEP delivery',
-    'App Control for Business: audit mode first, built-in policies',
-    'Defender for Endpoint onboarding with an EDR policy',
-    'Replay your Missed questions until the list is empty'],
-   ref:[['Endpoint Privilege Management','https://learn.microsoft.com/intune/epm/overview']]},
-  {when:'Dec 8 – Dec 14', title:'Applications and protection policies', d:4, items:[
-    'App protection policies: data transfer, PIN, offline grace period, no enrollment needed',
-    'App configuration vs app protection; Microsoft 365 Apps policies; Edge settings',
-    'Win32 apps: intunewin, detection vs requirement rules, supersedence vs dependencies, IME logs',
-    'Tunnel for MAM and Quiet Time',
+   ref:[LP('Identities and governance path', 'az-104-manage-identities-governance')]},
+  {title:'Storage accounts, tiers and access', d:2, items:[
+    'Redundancy options: LRS, ZRS, GRS, GZRS and the read-access variants',
+    'Access tiers, early-deletion periods, lifecycle management and blob versioning',
+    'Shared access signatures, storage firewalls and which keys or roles to use',
+    'Lab 4 (storage tiers, lifecycle, versioning and SAS) on the Labs tab'],
+   ref:[LP('Storage path', 'az-104-manage-storage')]},
+  {title:'Azure Files and data protection', d:2, items:[
+    'Azure Files shares, share snapshots and soft delete for shares and blobs',
+    'Which protection covers which loss: blob soft delete, versioning, snapshots, container soft delete',
+    'Lab 5 (Azure Files, snapshots and soft delete) on the Labs tab',
+    'Drill every Domain 2 topic under 80%'],
+   ref:[LP('Storage path', 'az-104-manage-storage')]},
+  {title:'Templates, virtual machines and disks', d:3, items:[
+    'ARM templates and Bicep: export, decompile, deploy',
+    'Virtual machine sizes, resizing, availability sets and disk encryption including encryption at host',
+    'Lab 6 (template deployment of a VM, encryption at host) on the Labs tab'],
+   ref:[LP('Compute resources path', 'az-104-manage-compute-resources')]},
+  {title:'Scale sets, App Service and containers', d:3, items:[
+    'Virtual machine scale sets: scaling rules, update behaviour, availability',
+    'App Service plans and apps, Azure Container Instances, Container Apps',
+    'Lab 7 (scale set and availability) and Lab 8 (App Service, ACI and Container Apps) on the Labs tab',
+    'Drill every Domain 3 topic under 80%'],
+   ref:[LP('Compute resources path', 'az-104-manage-compute-resources')]},
+  {title:'Virtual networks, subnets and network security', d:4, items:[
+    'Address space and subnet planning, system routes, default outbound access',
+    'Network security groups and application security groups: rule priority and effective rules',
+    'Azure DNS and private DNS zones',
+    'Lab 9 (VNet, NSG and ASG, break and fix a port) on the Labs tab'],
+   ref:[LP('Virtual networking path', 'az-104-manage-virtual-networks')]},
+  {title:'Peering, routing and load balancing', d:4, items:[
+    'VNet peering: statuses, transit, why it is not transitive, gateway transit',
+    'User-defined routes and Network Watcher diagnostics',
+    'Load Balancer and Application Gateway: when to use which, health probes',
+    'Lab 10 (peering, routes, DNS, Network Watcher) and Lab 11 (load balancer) on the Labs tab',
     'Drill every Domain 4 topic under 80%'],
-   ref:[['App protection policies','https://learn.microsoft.com/intune/app-management/protection/create-policy']]},
-  {when:'Dec 15 – Dec 21', title:'Operations, analytics and Copilot', d:5, items:[
-    'Remediations: exit code 0 vs 1, schedule, run on demand',
-    'Endpoint analytics scores: startup performance, work from anywhere, application reliability',
-    'Security Copilot in Intune: what Copilot and the Vulnerability Remediation Agent do, and who approves actions',
-    'Device cleanup rules, naming templates, Collect diagnostics',
-    'Take a second full mock exam and compare Domain scores to the baseline'],
-   ref:[['Security Copilot agents in Intune','https://learn.microsoft.com/intune/copilot/agents/']]},
-  {when:'Dec 22 – Dec 31', title:'Final pass and exam', d:0, items:[
-    'One last practice exam at the start of the week, then review the cheat sheet below',
-    'Sit the exam a few days before your date, which leaves room to reschedule',
-    'Do not learn new material in the final 48 hours']}
+   ref:[LP('Virtual networking path', 'az-104-manage-virtual-networks')]},
+  {title:'Monitor, alert and back up', d:5, items:[
+    'Metrics versus logs, retention, diagnostic settings, Log Analytics workspaces and basic KQL',
+    'Alert rules and action groups',
+    'Azure Backup and Recovery Services vaults: back up, restore, and what to stop before you delete',
+    'Lab 12 (Monitor, alerts, Log Analytics, backup and restore) on the Labs tab',
+    'Drill every Domain 5 topic under 80%'],
+   ref:[LP('Monitor and back up path', 'az-104-monitor-backup-resources')]},
+  {title:'Revision', d:0, items:[
+    'Run the Weakest domains focus until you get every question right twice',
+    'Replay your Missed questions until the list is empty',
+    'Take the free practice assessment for a second reading on your gaps',
+    'Read the cheat sheet below against the Learn pages'],
+   ref:[PRACTICE_ASSESSMENT, STUDY_GUIDE]},
+  {title:'Two mock exams and weak-domain drills', d:0, items:[
+    'Take one full practice exam early in the week and drill the two weakest domains',
+    'Take a second full practice exam and compare the domain scores to your baseline',
+    'Try the exam sandbox so the question styles and screens are familiar',
+    'Do not learn new material in the final 48 hours'],
+   ref:[EXAM_SANDBOX, PRACTICE_ASSESSMENT]}
 ];
 const FACTS = [
-  'This app is built to the MD-102 skills outline updated Oct 27, 2026. Older practice material often misses Multi Admin Approval, EPM, Cloud PKI, Windows settings backup and restore and Security Copilot content.',
-  'Enrollment restrictions: lowest priority number wins. Changes affect new enrollments only. They are not a security boundary.',
-  'Scope groups say who you can act on. Scope tags say what you can see. Use both for distributed IT.',
-  'Multi Admin Approval: approvers must be a security group assigned directly to an Intune role. Nobody approves their own request, Global Admins included.',
-  'LAPS: reading the password needs the Entra role or a custom Intune permission. Deleting the device object loses the stored password.',
-  'Autopilot device preparation: no hardware hash, no deployment profile. Static device group owned by the Intune Provisioning Client. Entra join only, no hybrid join.',
-  'Self-deploying mode needs TPM 2.0 attestation and Entra join. Autopilot Reset keeps the join and management. Retire removes only company data.',
-  'Windows settings backup and restore (formerly Windows Backup for Organizations) restores settings and the Microsoft Store app list at OOBE on Entra joined devices. The restore page is a tenant-wide enrollment setting, and the user needs at least one backup profile.',
-  'Hotpatch avoids restarts for security updates on supported Windows 11 Enterprise. Expedite policies override ring deferral. Feature update policies pin a version.',
-  'Group Policy analytics reads exported GPO XML. Custom ADMX is imported under Devices > Configuration > Import ADMX.',
-  'Remote Help and EPM need an add-on or Intune Suite license. Device query on multiple devices needs Advanced Analytics.',
-  'Conditional Access: Require approved client app is read-only: no new or edited policies, existing ones keep enforcing. Use Require app protection policy. Unenrolled devices cannot be marked compliant.',
-  'Security baselines do not update themselves. Choose Change version, review differences first. Overlapping settings report as Conflict.',
-  'BitLocker recovery keys are escrowed to Entra and shown in Intune. Rotate the key after anyone reads it.',
-  'EPM elevation types: automatic (file hash required), user confirmed, support approved (admin approves a request) and elevate as current user. Deny rules always win.',
-  'App protection works without enrollment. Offline grace period has two parts: block after minutes, wipe after days.',
-  'Win32: requirement rules decide applicability, detection rules decide installed. Supersedence replaces, dependencies install first. 0x87D1041C = installed but not detected.',
-  'Remediations: detection exit 0 means no issue, exit 1 runs the remediation script.',
-  'Device Enrollment Manager: non-admin account, up to 1,000 devices. Standard users are capped by the device limit restriction (1 to 15).',
-  'Standalone add-ons: EPM, Enterprise App Management, Advanced Analytics, Remote Help, Cloud PKI. Tunnel for MAM and Zebra FOTA come only with Intune Plan 2 or the Suite. Add-ons are listed under Tenant administration > Intune add-ons.',
-  'Advanced Analytics needs a license on top of Intune Plan 1 or 2, and Windows devices must be enrolled and onboarded to endpoint analytics. Tunnel for MAM extends Tunnel to unenrolled Android and iOS devices.',
-  'Cloud Policy for Microsoft 365 Apps: scopes are all users, specific Entra groups (several per configuration now) or anonymous Office for the web users. Policies apply to users; devices in a group are ignored.',
-  'Update ring deferral: quality 0 to 30 days, feature 0 to 365 days. Apple updates use DDM software update in the settings catalog. Android Zebra firmware uses FOTA deployments.',
-  'Endpoint protection template: new policies for Windows only (the macOS template is deprecated; use the settings catalog or endpoint security policies). Enterprise App Catalog and Remediations: Windows only.'
+  'This app follows the AZ-104 skills outline of April 17, 2026. Practice material older than that may miss recent changes.',
+  'Role-based access control: an assignment is a security principal, a role definition and a scope. Scopes (management group, subscription, resource group, resource) inherit downward, assignments are additive, and a deny assignment blocks first.',
+  'Custom roles: 5,000 per tenant, only one management group allowed in AssignableScopes, and deleting a role that is still assigned fails with RoleDefinitionHasAssignments.',
+  'Azure Policy: Deny returns 403 before the resource is touched and only marks existing resources non-compliant. A new assignment takes about 5 minutes to evaluate, a full scan runs every 24 hours, and deployIfNotExists and modify need a managed identity.',
+  'Locks: CanNotDelete allows read and modify, ReadOnly acts like Reader. Locks inherit downward, cover the control plane only, and a Delete lock on any child blocks deleting the resource group.',
+  'Dynamic groups need Entra ID P1. Group-based licensing does not support nested groups. Admins always have self-service password reset on and need two methods.',
+  'Storage durability: LRS 11 nines, ZRS 12, GRS and GZRS 16. Azure Files does not support RA-GRS or RA-GZRS, and the archive tier is not supported on ZRS, GZRS or RA-GZRS accounts.',
+  'Early-deletion periods: cool 30 days, cold 90, archive 180. Archive rehydration can take up to 15 hours. Lifecycle policies run about once a day, so changes can take up to 24 hours.',
+  'Blob soft delete keeps data 1 to 365 days and cannot restore a deleted container. Versioning does not protect against container or account deletion. Azure Files soft delete is on by default for new accounts (7 days) and works at share level.',
+  'Encryption at host needs the feature registered on the subscription, cannot be combined with Azure Disk Encryption, and covers the temp disk and caches.',
+  'Availability set: at most 3 fault domains and 20 update domains, fixed after creation. Two or more VMs give the 99.95% SLA.',
+  'Smallest subnet is /29 (3 usable addresses). Peering is not transitive, shows Initiated, Connected or Disconnected, and default Azure DNS cannot resolve names across it. The Basic public IP and Basic Load Balancer were retired on September 30, 2025.',
+  'Platform metrics are kept 93 days. Log Analytics keeps data 30 days by default (90 for Usage and AzureActivity). A deleted workspace can be recovered for 14 days.',
+  'Diagnostic settings: at most 5 per resource, and resource logs are not collected until you create one. Data can take up to 90 minutes to appear.'
 ];
-[['Lab 1 (automatic enrollment, restrictions, device limits) on the Labs tab'],['Lab 9 Part C (RBAC and scope tags) on the Labs tab'],['Lab 2 (Autopilot and ESP) and Lab 3 (provisioning packages) on the Labs tab','Lab 11 (hybrid join), if you have a server VM'],['Lab 5 (profiles and baselines) and Lab 7 (update rings) on the Labs tab'],['Lab 4 (compliance and Conditional Access) and Lab 8 (LAPS, BitLocker, Defender) on the Labs tab'],[],['Lab 6 (app deployment and filters) and Lab 10 (app protection) on the Labs tab'],['Lab 9 Parts A, B and D (scripts, remediations, device actions) on the Labs tab'],[]].forEach((a, i) => { WEEKS[i].items.push.apply(WEEKS[i].items, a); });
 const DAY = 86400000, fmtD = d => d.toLocaleDateString(undefined, {month:'short', day:'numeric'});
 function planStart(){
   if (!store.planStart){ const n = new Date(); store.planStart = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); save(); }
@@ -654,83 +692,80 @@ function planView(){
       const k = ph.wi + '-' + ti, on = !!store.plan[k];
       return '<li class="' + (on ? 'done' : '') + '"><label><input type="checkbox" data-plan="' + k + '"' + (on ? ' checked' : '') + '><span>' + esc(t) + '</span></label></li>';
     }).join('')).join('');
-    const refs = [].concat.apply([], g.phases.map(ph => ph.w.ref || []));
-    const refsH = refs.length ? '<p class="note" style="margin-top:10px">' + refs.map(r => '<a href="' + esc(r[1]) + '" target="_blank" rel="noopener">' + esc(r[0]) + '</a>').join(' · ') + '</p>' : '';
+    const refs = [].concat.apply([], g.phases.map(ph => ph.w.ref || [])).filter((r, i, all) => all.findIndex(x => x[1] === r[1]) === i);
+    const refsH = refs.length ? '<p class="note" style="margin-top:10px">' + refs.map(r => '<a href="' + esc(r[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(r[0]) + '</a>').join(' · ') + '</p>' : '';
     const doms = []; g.phases.forEach(ph => { if (ph.w.d && !doms.includes(ph.w.d)) doms.push(ph.w.d); });
     const when = g.from.getTime() === g.to.getTime() ? fmtD(g.from) : fmtD(g.from) + ' – ' + fmtD(g.to);
     return '<section class="panel"><div class="week"><div class="when">' + esc(when) + '<br>' + doms.map(d => '<span class="chip d' + d + '">Domain ' + d + '</span>').join(' ') + '</div><div><h3>Step ' + (gi + 1) + ': ' + esc(g.phases.map(ph => ph.w.title).join(' + ')) + '</h3><ul>' + items + '</ul>' + refsH + '</div></div></section>';
   }).join('');
-  const wkHead = PG.days < 1 ? 'The exam date has passed' : 'Plan from ' + fmtD(planStart()) + ' to ' + fmtD(examDate()) + ' (' + PG.days + ' day' + (PG.days === 1 ? '' : 's') + ', ' + PG.groups.length + ' step' + (PG.groups.length === 1 ? '' : 's') + ')';
-  const unusedWk = WEEKS.map((w, wi) => {
-    const items = w.items.map((t, ti) => {
-      const k = wi + '-' + ti, on = !!store.plan[k];
-      return '<li class="' + (on ? 'done' : '') + '"><label><input type="checkbox" data-plan="' + k + '"' + (on ? ' checked' : '') + '><span>' + esc(t) + '</span></label></li>';
-    }).join('');
-    const refs = '';
-    return '<section class="panel"><div class="week"><div class="when">' + esc(w.when) + '<br>' + (w.d ? '<span class="chip d' + w.d + '">Domain ' + w.d + '</span>' : '') + '</div><div><h3>Week ' + (wi + 1) + ': ' + esc(w.title) + '</h3><ul>' + items + '</ul>' + refs + '</div></div></section>';
-  }).join('');
+  const wkHead = PG.days < 1 ? 'The exam date has passed' : 'Plan from ' + fmtD(planStart()) + ' to ' + fmtD(examDate()) + ' (' + esc(String(PG.days)) + ' day' + (PG.days === 1 ? '' : 's') + ', ' + PG.groups.length + ' step' + (PG.groups.length === 1 ? '' : 's') + ')';
   return '' +
-  '<section class="panel flag"><h3>Exam date and outline</h3><p style="margin-top:6px">Microsoft updated the MD-102 skills outline on <b>Oct 27, 2026</b>, and these questions follow that version. Pick your exam date and the plan below is rescheduled to fit between today and that date: fewer days merge steps, more days spread them out.</p><div class="row" style="margin-top:10px"><label class="note" for="examDate">Exam date</label><input type="date" id="examDate" value="' + esc(store.exam || '2026-11-21') + '"></div><p class="note" style="margin-top:8px">Learn links in the Exam notes drill were checked on Nov 14, 2026. Other links are unverified; if one fails, search the title on Learn.</p></section>' +
-  '<h2 class="sec">High-yield topics to know cold</h2><section class="panel"><p>These come up in many Intune scenarios. Use the Progress tab for your own weak topics, then check these off against the Learn pages.</p><ul class="facts">' +
-    [
-      'Enrollment: Device Enrollment Manager accounts enroll up to 1,000 devices. Device limit restrictions allow 1 to 15 per user. A device must be enrolled before Conditional Access can evaluate its compliance.',
-      'Autopilot: name templates are 15 characters or fewer and Entra join only. Self-deploying and pre-provisioning need a physical TPM 2.0, so virtual machines fail. Autopilot Reset keeps Wi-Fi details, Entra join and Intune enrollment.',
-      'Apps: Required plus Available (through different groups) merges to Required and Available. Win32 requirement rules decide applicability and detection rules decide installed. App protection works without enrollment. Cloud Policy uses priority, with 0 as the highest.',
-      'Updates: update rings defer quality updates 0 to 30 days and feature updates 0 to 365 days, and pause for up to 35 days. macOS and iOS updates use DDM software update in the settings catalog.',
-      'Policy conflicts: Group Policy wins over MDM unless the MDM wins policy is set. Compliance policies come before the Conditional Access policy that uses them.',
-      'Intune Suite: Advanced Analytics, Enterprise App Catalog, EPM, Remote Help, Cloud PKI and Tunnel for MAM sit under Manage and maintain devices. Tunnel for MAM uses an app configuration policy for managed apps.'
-    ].map(f => '<li>' + esc(f) + '</li>').join('') + '</ul><p class="note" style="margin-top:8px">Outline gaps to cover beyond the question bank: Delivery Optimization, Android FOTA, Zebra and OEMConfig, Apple Business Manager apps, Managed Google Play private apps, firewall, ASR and antivirus policies, custom compliance scripts, Graph PowerShell, reports and Log Analytics, service health.</p></section>' +
+  '<section class="panel flag"><h3>Exam date and outline</h3><p style="margin-top:6px"><b>Outline: April 17, 2026.</b> These questions follow that version of the AZ-104 skills outline; check the study guide before you book in case Microsoft has updated it. Pick your exam date and the plan below is rescheduled to fit between today and that date: fewer days merge steps, more days spread them out. Until you pick a date, the plan assumes 12 weeks.</p><div class="row" style="margin-top:10px"><label class="note" for="examDate">Exam date</label><input type="date" id="examDate" value="' + esc(store.exam || defaultExam()) + '"></div></section>' +
   '<h2 class="sec">Where the points are</h2><section class="panel">' +
     DIDS.map(d => '<div class="dom"><div class="nm">' + d + '. ' + esc(DOM[d].name) + '<small>' + DOM[d].range + ' of the exam</small></div><div class="pc">' + DOM[d].range + '</div><div class="meter"><i style="width:' + Math.round(DOM[d].w * 100 / .30) + '%;background:' + DOM[d].v + '"></i></div></div>').join('') +
-    '<p class="note">Domains 1 and 2 are about half of the exam. Domains 3 and 4 add roughly another third.</p></section>' +
+    '<p class="note">Domains 1 and 3 carry the most weight (20 to 25 percent each). Domains 2 and 4 are 15 to 20 percent, and Domain 5 is 10 to 15 percent.</p></section>' +
   '<h2 class="sec">' + esc(wkHead) + '</h2><div class="stack">' + (wk || '<section class="panel"><p class="note">Pick a later exam date above to build a plan.</p></section>') + '</div><div class="row" style="margin-top:10px"><button class="btn ghost sm" data-act="planrestart">Restart plan from today</button><span class="note">Your ticks are kept.</span></div>' +
-  '<h2 class="sec">Setup sequences</h2><section class="panel stack"><p class="note">The order Microsoft documents. Steps marked interchangeable in the notes can swap. Practice them in Setup sequences.</p>' +
-    Q.filter(q => q.type === 'order').map(q => '<details><summary><span class="chip d' + q.d + '">Domain ' + q.d + '</span> ' + esc(q.q.replace(/ Some listed steps do not belong\./, '').replace(/^Place the steps in (the )?order (you would follow )?(to )?/i, '').replace(/\.$/, '')) + '</summary><ol style="margin:10px 0 0;padding-left:22px">' + q.steps.map(t => '<li style="margin-bottom:4px">' + esc(t) + '</li>').join('') + '</ol><p class="note" style="margin-top:8px">' + esc(q.e) + '</p></details>').join('') + '</section>' +
+  (HAS_SEQ ? '<h2 class="sec">Setup sequences</h2><section class="panel stack"><p class="note">The order Microsoft documents. Steps marked interchangeable in the notes can swap. Practice them in Setup sequences.</p>' +
+    Q.filter(q => q.type === 'order').map(q => '<details><summary><span class="chip d' + q.d + '">Domain ' + q.d + '</span> ' + esc(q.q.replace(/ Some listed steps do not belong\./, '').replace(/^Place the steps in (the )?order (you would follow )?(to )?/i, '').replace(/\.$/, '')) + '</summary><ol style="margin:10px 0 0;padding-left:22px">' + q.steps.map(t => '<li style="margin-bottom:4px">' + esc(t) + '</li>').join('') + '</ol><p class="note" style="margin-top:8px">' + esc(q.e) + '</p></details>').join('') + '</section>' : '') +
   '<h2 class="sec">Know these cold</h2><section class="panel"><ul class="facts">' + FACTS.map(f => '<li>' + esc(f) + '</li>').join('') + '</ul></section>' +
   '<h2 class="sec">Official resources</h2><section class="panel"><ul class="link-list">' +
-    [['MD-102 exam page','https://learn.microsoft.com/credentials/certifications/exams/md-102/'],['MD-102 study guide (skills measured)','https://learn.microsoft.com/credentials/certifications/resources/study-guides/md-102'],['Free practice assessment','https://learn.microsoft.com/credentials/certifications/exams/md-102/practice/assessment?assessment-type=practice&assessmentId=61'],['Exam sandbox','https://aka.ms/examdemo'],['Intune documentation','https://learn.microsoft.com/intune/']]
-    .map(r => '<li><a href="' + r[1] + '" target="_blank" rel="noopener">' + esc(r[0]) + '</a></li>').join('') + '</ul>' +
-    '<p class="note" style="margin-top:10px">The exam page also lists instructor-led and self-paced options under Two ways to prepare. Check it for anything newer than this list.</p></section>';
+    [STUDY_GUIDE, PRACTICE_ASSESSMENT, EXAM_SANDBOX, LAB_REPO, LP('Prerequisites path', 'az-104-administrator-prerequisites'), LP('Identities and governance path', 'az-104-manage-identities-governance'), LP('Storage path', 'az-104-manage-storage'), LP('Compute resources path', 'az-104-manage-compute-resources'), LP('Virtual networking path', 'az-104-manage-virtual-networks'), LP('Monitor and back up path', 'az-104-monitor-backup-resources')]
+    .map(r => '<li><a href="' + esc(r[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(r[0]) + '</a></li>').join('') + '</ul>' +
+    '<p class="note" style="margin-top:10px">Learn paths, the study guide and the practice assessment are free from Microsoft. The Microsoft Learning repository holds the official lab exercises.</p></section>';
 }
 
 /* ---------- labs ---------- */
-function labKeys(l){ const k = []; l.parts.forEach((p, pi) => p.s.forEach((_, si) => k.push(l.id + '-' + pi + '-' + si))); return k; }
+/* Tick keys: "b-<lab>-<n>" for build steps (n counts across all parts) and "c-<lab>-<n>" for clean-up steps; the value is true. */
+function labKeys(l){
+  const k = []; let n = 0;
+  l.parts.forEach(p => p.s.forEach(() => k.push('b-' + l.id + '-' + n++)));
+  (l.cleanup || []).forEach((_, i) => k.push('c-' + l.id + '-' + i));
+  return k;
+}
 function labCounts(){
   let all = 0, tot = 0;
   LABS.forEach(l => { const ks = labKeys(l), n = ks.filter(k => store.lab[k]).length; all += n; tot += ks.length;
     const el = document.getElementById('lc' + l.id); if (el) el.textContent = n + '/' + ks.length; });
   const g = document.getElementById('labTotal'); if (g) g.textContent = all + ' of ' + tot + ' steps done';
 }
+/* a step is prose (string) or a command ({cmd}) shown in monospace */
+function stepLi(key, step){
+  const on = !!store.lab[key];
+  const body = typeof step === 'string' ? '<span>' + esc(step) + '</span>' : '<pre><code>' + esc(step.cmd) + '</code></pre>';
+  return '<li class="' + (on ? 'done' : '') + '"><label><input type="checkbox" data-lab="' + esc(key) + '"' + (on ? ' checked' : '') + '>' + body + '</label></li>';
+}
+function labView(l){
+  const ul = a => '<ul class="facts">' + (a || []).map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+  const id = esc(String(l.id)), keys = labKeys(l);
+  let n = 0;
+  const parts = l.parts.map(p => '<h4 class="ph">' + esc(p.t) + '</h4><ul class="lsteps">' + p.s.map(s => stepLi('b-' + l.id + '-' + n++, s)).join('') + '</ul>').join('');
+  const brk = (l.brk || []).map(b => '<div class="brk"><p><b>Symptom:</b> ' + esc(b.sym) + '</p><p><b>Cause:</b> ' + esc(b.cause) + '</p><details class="fix"><summary>Show the fix</summary><p>' + esc(b.fix) + '</p></details></div>').join('');
+  const clean = '<ul class="lsteps">' + (l.cleanup || []).map((s, i) => stepLi('c-' + l.id + '-' + i, s)).join('') + '</ul>';
+  return '<details class="lab"><summary><span class="lt">Lab ' + id + ': ' + esc(l.title) + '</span><span class="lm">' + l.d.map(d => '<span class="chip d' + esc(String(d)) + '">D' + esc(String(d)) + '</span>').join(' ') + ' <span class="mono" id="lc' + id + '">' + keys.filter(k => store.lab[k]).length + '/' + keys.length + '</span></span></summary>' +
+    '<p class="flagnote cost"><b>Cost.</b> ' + esc(l.cost) + '</p>' +
+    '<p class="note" style="margin-top:8px">About ' + esc(l.time) + (l.region ? '. Region: ' + esc(l.region) : '') + '.</p>' +
+    '<h4 class="ph">Before you start</h4>' + ul(l.prereq) +
+    '<h4 class="ph">Build</h4>' + parts +
+    '<h4 class="ph">Verify</h4>' + ul(l.verify) +
+    '<h4 class="ph">Break it on purpose</h4>' + brk +
+    '<h4 class="ph">Clean up</h4>' + clean +
+    '<h4 class="ph">What the exam asks</h4>' + ul(l.exam) +
+    (l.fallback ? '<p class="flagnote">' + esc(l.fallback) + ' <a href="' + esc(LAB_REPO[1]) + '" target="_blank" rel="noopener noreferrer">Open the Microsoft lab repository</a></p>' : '') +
+    '</details>';
+}
 function labsView(){
-  const ul = a => '<ul class="facts">' + a.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
-  const tbl = (head, rows) => '<div class="scroll"><table class="tbl"><thead><tr>' + head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
-  const labs = LABS.map(l => {
-    const parts = l.parts.map((p, pi) => '<h4 class="ph">' + esc(p.t) + '</h4><ul class="lsteps">' + p.s.map((t, si) => { const k = l.id + '-' + pi + '-' + si, on = !!store.lab[k]; return '<li class="' + (on ? 'done' : '') + '"><label><input type="checkbox" data-lab="' + k + '"' + (on ? ' checked' : '') + '><span>' + esc(t) + '</span></label></li>'; }).join('') + '</ul>').join('');
-    const n = labKeys(l).filter(k => store.lab[k]).length;
-    return '<details class="lab"><summary><span class="lt">Lab ' + l.id + ': ' + esc(l.title) + '</span><span class="lm">' + l.d.map(d => '<span class="chip d' + d + '">D' + d + '</span>').join(' ') + ' <span class="mono" id="lc' + l.id + '">' + n + '/' + labKeys(l).length + '</span></span></summary>' +
-      '<p class="note">About ' + esc(l.time) + '. Uses: ' + esc(l.uses) + '</p>' + parts +
-      '<h4 class="ph">Break it on purpose</h4>' + ul(l.brk) +
-      '<h4 class="ph">What the exam asks</h4>' + ul(l.exam) +
-      (l.flag ? '<p class="flagnote"><b>Check against Learn.</b> ' + esc(l.flag) + '</p>' : '') +
-      '</details>';
-  }).join('');
-  return '<section class="panel flag"><h3>Lab guide checklist</h3><p style="margin-top:6px">Hands-on checklists for MD-102. Tick steps as you finish them; ticks are saved in this browser and included in the backup file. Quiz questions in this app come from Microsoft Learn, not from these labs.</p><p class="mono" id="labTotal" style="margin-top:8px"></p></section>' +
-  '<h2 class="sec">Before you start</h2><section class="panel stack"><details><summary>Tenant objects to create first</summary>' + tbl(['Object','Notes'], LABSETUP.objects) + '</details><details><summary>Virtual machines</summary>' + tbl(['VM','Role','Used in'], LABSETUP.vms) + ul(LABSETUP.tips) + '</details><details><summary>Suggested lab order</summary><ol style="margin:10px 0 0;padding-left:22px">' + LABSETUP.order.map(t => '<li style="margin-bottom:4px">' + esc(t) + '</li>').join('') + '</ol></details></section>' +
-  '<h2 class="sec">Labs</h2><div class="stack">' + labs + '</div>' +
-  '<h2 class="sec">Reset a VM for a re-test</h2><section class="panel">' + tbl(['Order','Action','Where'], LABSETUP.reset) + '</section>' +
-  '<h2 class="sec">Troubleshooting toolkit</h2><section class="panel">' + tbl(['Tool','Use it for'], LABSETUP.tools) + '</section>' +
-  '<h2 class="sec">Exam preparation</h2><section class="panel">' + ul(LABSETUP.prep) + '</section>';
+  return '<section class="panel flag"><h3>Lab guide checklist</h3><p style="margin-top:6px">Hands-on labs for AZ-104 in your own Azure subscription. Start with Lab 0, check the cost line before each lab, and finish every lab with its clean-up steps so nothing keeps billing. Tick steps as you go; ticks are saved in this browser and included in the backup file. Quiz questions in this app come from Microsoft Learn, not from these labs.</p><p class="mono" id="labTotal" style="margin-top:8px"></p></section>' +
+  '<h2 class="sec">Labs</h2><div class="stack">' + LABS.map(labView).join('') + '</div>';
 }
 function importFile(inp){
   const f = inp.files && inp.files[0], m = $('#filemsg'); if (!f) return;
+  if (f.size > 524288){ m.textContent = 'Not a valid backup'; return; }
   const r = new FileReader();
   r.onload = () => {
-    try {
-      const d = JSON.parse(String(r.result));
-      if (!d || typeof d !== 'object' || !d.q) throw new Error('bad');
-      store = Object.assign({attempts:[], q:{}, plan:{}, lab:{}}, d); save(); render();
-      const m2 = $('#filemsg'); if (m2) m2.textContent = 'Restored from ' + f.name;
-    } catch (x) { m.textContent = 'That file is not a valid backup.'; }
+    const o = parseBackup(String(r.result), false);
+    if (!o){ m.textContent = 'Not a valid backup'; return; }
+    store = o; save(); render();
+    const m2 = $('#filemsg'); if (m2) m2.textContent = 'Restored from ' + f.name;
   };
   r.onerror = () => { m.textContent = 'Could not read that file.'; };
   r.readAsText(f);
@@ -809,8 +844,7 @@ document.addEventListener('click', e => {
     (async () => {
       try {
         const dl = await claude.use('downloads'); if (!dl) { m.textContent = 'Downloads are not available here. Use Copy text.'; return; }
-        const d = new Date(), stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-        await dl.save({filename:'md102-progress-' + stamp + '.json', data:JSON.stringify(store, null, 1)});
+        await dl.save({filename:'az104-progress.json', data:JSON.stringify(store, null, 1)});
         m.textContent = 'Saved';
       } catch (x) { m.textContent = x && x.code === 'declined' ? 'Not saved' : 'Could not save. Use Copy text.'; }
     })();
@@ -823,16 +857,15 @@ document.addEventListener('click', e => {
   }
   else if (a === 'import'){
     const m = $('#impmsg');
-    try {
-      const d = JSON.parse($('#imp').value);
-      if (!d || typeof d !== 'object' || !d.q) throw new Error('bad');
-      store = Object.assign({attempts:[], q:{}, plan:{}, lab:{}}, d); save(); m.textContent = 'Restored'; render();
-    } catch (x) { m.textContent = 'That text is not a valid saved copy.'; }
+    const o = parseBackup($('#imp').value, false);
+    if (!o){ m.textContent = 'Not a valid backup'; return; }
+    store = o; save(); render();
+    const m2 = $('#impmsg'); if (m2) m2.textContent = 'Restored';
   }
   else if (a === 'reset'){
     const m = $('#resetmsg');
     if (!resetArmed){ resetArmed = true; m.textContent = 'Select Reset again to erase everything.'; return; }
-    store = {attempts:[], q:{}, plan:{}, lab:{}}; save(); resetArmed = false; render();
+    store = freshStore(); save(); resetArmed = false; render();
   }
 });
 document.addEventListener('keydown', e => {

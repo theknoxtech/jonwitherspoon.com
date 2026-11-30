@@ -95,7 +95,7 @@ Recent changes: legacy MFA/SSPR methods policy ended 2025-09-30; Azure AD B2C cl
 ### Lab 0: budget, auto-shutdown, one RG per lab
 Prerequisite: Owner or Contributor. New subscription: up to 48 hours before Cost Management works (BUDGET).
 - RG: `az group create -n rg-lab0 -l eastus --tags lab=0` (tags flag NV); `New-AzResourceGroup -Name rg-lab0 -Location eastus` (NV). Use the plan's name rg-az104-labNN.
-- Budget portal: Subscriptions (or RG) > Budgets > Add; reset period, expiry, amount; alerts page: actual threshold such as 90% and an email; add azure-noreply@microsoft.com to safe senders.
+- Budget portal: Subscriptions (or RG) > Budgets > Add; reset period, expiry, amount; alerts page: actual threshold such as 90% and an email; add the Azure no-reply sender (azure-noreply at microsoft.com) to safe senders.
 - Budget CLI: `az consumption budget create-with-rg --amount 100 --budget-name TestCLIBudget -g rg-lab0 --category Cost --time-grain Monthly --time-period '{"start-date":"2026-11-01","end-date":"2027-12-31"}' --notifications "{...}"`. Tutorial recommends REST because CLI and PowerShell can lag; PowerShell budgets "don't send notifications".
 - Auto-shutdown: portal VM > Operations > Auto-shutdown > On > time > optional notice > Save. CLI `az vm auto-shutdown -g rg-lab0 -n vm1 --time 1800` (page example "18:00"; compact form NV). Default time zone UTC. https://learn.microsoft.com/en-us/azure/virtual-machines/auto-shutdown-vm
 - Delete: portal RG > Delete resource group > type the RG name; `az group delete --name rg-lab0`; `Remove-AzResourceGroup -Name rg-lab0`; built-in y/n prompt not stated (NV); irreversible. https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/delete-resource-group

@@ -10,7 +10,7 @@ const config = JSON.parse(read('public/staticwebapp.config.json'));
 const workflow = read('.github/workflows/deploy.yml');
 const packageJson = JSON.parse(read('package.json'));
 const builtLabs = join(root, 'dist/exam_apps');
-const labFiles = ['exam_apps/md-102/index.html', 'exam_apps/md-102/kql-lab.html'];
+const labFiles = ['exam_apps/md-102/index.html', 'exam_apps/md-102/kql-lab.html', 'exam_apps/az-104/index.html'];
 
 function walk(directory) {
     return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
