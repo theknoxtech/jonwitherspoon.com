@@ -862,7 +862,7 @@ function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch
 function persistRun(){
   try {
     if (!S) return;
-    store.run = {mode:S.mode, label:S.label, i:S.i, instant:S.instant, limit:S.limit, left:S.left, checked:S.checked, started:S.started, saved:Date.now(), endless:!!S.endless, pickId:S.pickId || '',
+    store.run = {mode:S.mode, label:String(S.label).slice(0, 80), i:S.i, instant:S.instant, limit:S.limit, left:S.left, checked:S.checked, started:S.started, saved:Date.now(), endless:!!S.endless, pickId:S.pickId || '',
       items:S.items.map(it => ({id:it.q.id, type:it.type || '', opts:it.opts ? it.opts.map(o => ({t:o.t, ok:o.ok})) : null, pool:it.pool || null, seq:it.seq || null, picked:it.picked || [], done:it.done, ok:it.ok}))};
     save();
   } catch (e) {}
@@ -917,7 +917,7 @@ function examDate(){
 function countdown(){
   const end = examDate(), now = new Date();
   const d = Math.max(0, Math.ceil((end - now) / 86400000));
-  $('#countdown').innerHTML = '<b>' + esc(String(d)) + '</b>days to ' + end.toLocaleDateString(undefined, {month:'short', day:'numeric'});
+  $('#countdown').innerHTML = '<b>' + esc(String(d)) + '</b>days to ' + esc(end.toLocaleDateString(undefined, {month:'short', day:'numeric'}));
 }
 
 /* ---------- session building ---------- */
@@ -1052,7 +1052,7 @@ function finish(){
   const right = done.filter(i => i.ok).length;
   last = {ts:Date.now(), mode:S.mode, label:S.label, right, total:done.length, planned:S.items.length, dom, top, items:S.items, secs:Math.round((Date.now() - S.started) / 1000)};
   if (done.length){
-    store.attempts.push({ts:last.ts, mode:S.mode, label:S.label, right, total:done.length, dom});
+    store.attempts.push({ts:last.ts, mode:S.mode, label:String(S.label).slice(0, 80), right, total:done.length, dom});
     store.attempts = store.attempts.slice(-60);
     save();
   }
@@ -1397,7 +1397,7 @@ function labView(l){
     '<h4 class="ph">Break it on purpose</h4>' + brk +
     '<h4 class="ph">Clean up</h4>' + clean +
     '<h4 class="ph">What the exam asks</h4>' + ul(l.exam) +
-    (l.fallback ? '<p class="flagnote">Fallback: <a href="' + esc(LAB_REPO[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(l.fallback) + '</a></p>' : '') +
+    (l.fallback ? '<p class="flagnote">' + esc(l.fallback) + ' <a href="' + esc(LAB_REPO[1]) + '" target="_blank" rel="noopener noreferrer">Open the Microsoft lab repository</a></p>' : '') +
     '</details>';
 }
 function labsView(){
