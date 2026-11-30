@@ -6,7 +6,7 @@
       1
     ],
     "time": "About 60 minutes, plus waiting for the budget to appear",
-    "cost": "Approx. East US retail, 2026-11-25; check the pricing calculator. The budget and auto-shutdown settings have no rate listed in the research. The practice VM is a Linux B2s at about $0.0416 per hour while it runs; a stopped (deallocated) VM stops compute billing, but its disk still bills until you delete it.",
+    "cost": "Approx. East US retail, 2026-11-25; check the pricing calculator. The budget and auto-shutdown settings have no rate verified; check the Azure pricing page before you start. The practice VM is a Linux B2s at about $0.0416 per hour while it runs; a stopped (deallocated) VM stops compute billing, but its disk still bills until you delete it.",
     "region": "East US 2",
     "prereq": [
       "An Azure subscription where you are Owner or Contributor (use Owner only on this lab subscription).",
@@ -82,7 +82,7 @@
     "brk": [
       {
         "sym": "The resource group will not delete. The error says a scope is locked.",
-        "cause": "A CanNotDelete or ReadOnly lock exists on the group or something in it. To try it: az lock create --name LockGroup --lock-type CanNotDelete --resource-group rg-az104-lab00, then try to delete the group. The exact error text is not in the research, so read yours.",
+        "cause": "A CanNotDelete or ReadOnly lock exists on the group or something in it. To try it: az lock create --name LockGroup --lock-type CanNotDelete --resource-group rg-az104-lab00, then try to delete the group. The exact error text is not verified, so read yours.",
         "fix": "Diagnose: az lock list -g rg-az104-lab00. Fix: az lock delete --ids <lock-id>, then delete the group again."
       },
       {
@@ -122,7 +122,7 @@
       1
     ],
     "time": "About 90 minutes",
-    "cost": "Approx. East US retail, 2026-11-25; check the pricing calculator. Free items: creating users, assigned groups, B2B guests, Azure RBAC and cloud-only password change. Cloud-only password reset (SSPR) and dynamic groups need Microsoft Entra ID P1 or P2 (or a trial); no price is listed in the research. Nothing in this lab runs in Azure compute.",
+    "cost": "Approx. East US retail, 2026-11-25; check the pricing calculator. Free items: creating users, assigned groups, B2B guests, Azure RBAC and cloud-only password change. Cloud-only password reset (SSPR) and dynamic groups need Microsoft Entra ID P1 or P2 (or a trial); no price is verified, so check the Azure pricing page before you start (or skip those two features). Nothing in this lab runs in Azure compute.",
     "region": "East US 2",
     "prereq": [
       "Entra ID P1 or P2 is needed for self-service password reset (SSPR) of cloud-only users and for dynamic groups. A bare free tenant does not include it, so this lab is not free on a bare tenant. Start a P1 or P2 free trial from the Microsoft Entra admin center licenses page before the SSPR part, or read the SSPR part as reading only.",
@@ -314,7 +314,7 @@
     "brk": [
       {
         "sym": "Creating a role assignment fails because you are not allowed to write role assignments.",
-        "cause": "Your account lacks Microsoft.Authorization/roleAssignments/write. Exact error wording is not in the research.",
+        "cause": "Your account lacks Microsoft.Authorization/roleAssignments/write. Exact error wording is not verified, so read yours.",
         "fix": "Sign in as Owner, User Access Administrator or Role Based Access Control Administrator, then repeat the assignment."
       },
       {
@@ -355,7 +355,7 @@
       1
     ],
     "time": "About 75 minutes, plus about 5 minutes waiting for policy",
-    "cost": "Approx. East US retail, 2026-11-25; check the pricing calculator. Free: Azure RBAC is free. No rate is listed in the research for policy assignments, locks or tags, and this lab creates no billable resource (the policy blocks the one resource you try to make).",
+    "cost": "Approx. East US retail, 2026-11-25; check the pricing calculator. Free: Azure RBAC is free. No rate is verified for policy assignments, locks or tags (check the Azure pricing page before you start), and this lab creates no billable resource (the policy blocks the one resource you try to make).",
     "region": "East US 2",
     "prereq": [
       "Resource Policy Contributor or Owner on the lab subscription.",
@@ -570,7 +570,7 @@
       },
       {
         "sym": "Requests from your computer are blocked with a 403 after you turn the firewall on.",
-        "cause": "The storage firewall default action is Deny and your IP address is not allowed. The exact error text is not in the research. To try it: az storage account update -n <storage-account-name> -g rg-az104-lab04 --default-action Deny. A private endpoint does not close the public endpoint by itself.",
+        "cause": "The storage firewall default action is Deny and your IP address is not allowed. The exact error text is not verified, so read yours. To try it: az storage account update -n <storage-account-name> -g rg-az104-lab04 --default-action Deny. A private endpoint does not close the public endpoint by itself.",
         "fix": "Diagnose in the account's Networking > Firewalls and virtual networks. Fix: az storage account network-rule add -g rg-az104-lab04 --account-name <storage-account-name> --ip-address <your-public-ip>, or add a subnet (it needs a service endpoint)."
       },
       {
@@ -873,7 +873,7 @@
         "fix": "Diagnose: az vm list-skus --location eastus2 --size Standard_D --all -o table and look for NotAvailableForSubscription under Restrictions (or Get-AzComputeResourceSku). Fix: change the size, region or zone, or file a SKU access request."
       },
       {
-        "sym": "Creating the VM with --encryption-at-host fails. The exact message is not in the research, so read yours.",
+        "sym": "Creating the VM with --encryption-at-host fails. The exact message is not verified, so read yours.",
         "cause": "The EncryptionAtHost feature is not registered yet, the size does not support it, or the VM had Azure Disk Encryption.",
         "fix": "Run az feature show --namespace Microsoft.Compute --name EncryptionAtHost until it reports Registered (a few minutes), check the size with az vm list-skus, and use a VM that never had Azure Disk Encryption."
       },
@@ -904,12 +904,12 @@
       3
     ],
     "time": "About 90 minutes (scale-out can take about 5 minutes)",
-    "cost": "Approx. East US retail, 2026-11-25; check the pricing calculator. Each Linux B2s instance is about $0.0416 per hour, and this lab caps the set at 4 instances (about $0.17 per hour at most). A public IP, if the scale set creates one, is about $0.005 per hour (Standard IPv4 static). Autoscale has no rate listed in the research.",
+    "cost": "Approx. East US retail, 2026-11-25; check the pricing calculator. Each Linux B2s instance is about $0.0416 per hour, and this lab caps the set at 4 instances (about $0.17 per hour at most). A public IP, if the scale set creates one, is about $0.005 per hour (Standard IPv4 static). Autoscale has no rate verified; check the Azure pricing page before you start.",
     "region": "East US 2",
     "prereq": [
       "A new subscription often has a low B-series vCPU quota. Two instances of a 2-vCPU size use 4 vCPUs, which can be your whole quota. Check first: az vm list-usage --location eastus2 -o table.",
       "Run Command needs a working VM agent and outbound port 443 to return output, so the subnet must allow outbound access (new subnets are private by default).",
-      "Do this lab in one sitting. The research does not cover auto-shutdown for scale set instances, so the real guard is deleting the group at the end."
+      "Do this lab in one sitting. Auto-shutdown for scale set instances is not verified, so the real guard is deleting the group at the end."
     ],
     "parts": [
       {
@@ -1124,7 +1124,7 @@
         "fix": "Complete the swap (--action swap) or cancel it (--action reset), then fix what the warm-up request needs."
       },
       {
-        "sym": "A container will not start and the platform reports an image pull problem. The exact log text is not in the research.",
+        "sym": "A container will not start and the platform reports an image pull problem. The exact log text is not verified, so read yours.",
         "cause": "A wrong image name or tag, missing credentials, or a missing acrPull role. For ACI the cause can be the same (a bad tag); for a private registry use a managed identity.",
         "fix": "Container Apps: Container app > Diagnose and solve problems > Availability and Performance > Image Pull Failures. Correct the tag, or grant acrPull. Pull validation only runs when the image reference changes, so change the tag to re-check."
       }
@@ -1150,7 +1150,7 @@
       4
     ],
     "time": "About 2 hours",
-    "cost": "Approx. East US retail, 2026-11-25; check the pricing calculator. Two Linux B2s VMs are about $0.0416 per hour each (about $0.083 per hour together). Bastion Developer: free hourly charge and free outbound data transfer. No public IPs are used. Network security groups, ASGs and virtual networks have no rate listed in the research.",
+    "cost": "Approx. East US retail, 2026-11-25; check the pricing calculator. Two Linux B2s VMs are about $0.0416 per hour each (about $0.083 per hour together). Bastion Developer: free hourly charge and free outbound data transfer. No public IPs are used. Network security groups, ASGs and virtual networks have no rate verified; check the Azure pricing page before you start.",
     "region": "East US 2",
     "prereq": [
       "Bastion Developer is not offered in East US (it is in East US 2), so this lab uses East US 2. It reaches one VM at a time in the same virtual network only.",
@@ -1298,7 +1298,7 @@
       4
     ],
     "time": "About 2 hours",
-    "cost": "Approx. East US retail, 2026-11-25; check the pricing calculator. Two Linux B2s VMs are about $0.0416 per hour each (about $0.083 per hour together). No peering, private DNS or route table rate is listed in the research. No public IPs and no Bastion are used.",
+    "cost": "Approx. East US retail, 2026-11-25; check the pricing calculator. Two Linux B2s VMs are about $0.0416 per hour each (about $0.083 per hour together). Peering charges for data transferred between the two virtual networks, and that data transfer rate is not priced here; no private DNS or route table rate is verified either, so check the Azure pricing page before you start (keep test traffic to a few pings). No public IPs and no Bastion are used.",
     "region": "East US 2",
     "prereq": [
       "Bastion Developer cannot reach VMs in a peered virtual network, so this lab uses az vm run-command invoke instead. It needs outbound port 443 to Azure; without it the script may run but return nothing.",
