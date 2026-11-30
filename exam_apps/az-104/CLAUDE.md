@@ -1,6 +1,6 @@
 # AZ-104 Practice Lab: instructions for Claude Code
 
-Single-file vanilla-JS study app for the Microsoft AZ-104 (Azure Administrator) exam, built from the MD-102 shell. The question bank (`d1.js` to `d5.js`) and the labs (`docs/study/az-104/labs.json`) are injected into `source/app.html` by `source/build.mjs`, and the result is the deployed `index.html`. Pattern notes: `../HOW-THESE-APPS-ARE-BUILT.md`. Plan: `docs/plans/in-progress/2026-11-25-az-104-study.md`.
+Single-file vanilla-JS study app for the Microsoft AZ-104 (Azure Administrator) exam, built from the MD-102 shell. The question bank (`d1.js` to `d5.js`) and the labs (`docs/study/az-104/labs.json`) are injected into `source/app.html` by `source/build.mjs`, and the result is the deployed `index.html`. Pattern notes: `../HOW-THESE-APPS-ARE-BUILT.md`. Plan: `docs/plans/done-with-open-items/2026-11-25-az-104-study.md`.
 
 ## Layout
 - `index.html` is the built, deployed page. Generated: never edit it by hand.

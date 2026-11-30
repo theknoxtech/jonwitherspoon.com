@@ -5,7 +5,7 @@
 | Date | 2026-11-30 |
 | Branch | plan/az-104-study |
 | Commits reviewed | 8a2700d..2968158 (16 commits, 59 files, first run, whole branch) |
-| Plan | docs/plans/in-progress/2026-11-25-az-104-study.md |
+| Plan | docs/plans/done-with-open-items/2026-11-25-az-104-study.md |
 | Reviewer | Independent security review agent (read-only; Sonnet 5.5) |
 | Exposure class | Public (Critical, High and Medium block) |
 | Test count | 103 run across az104, az104-qc, az104-qc3, az104-qc4, infra and site tests: 99 pass, 3 skipped (the Word test, which needs AZ104_PYTHON), 1 fail. The failure is `infra.test.mjs` "dist hygiene when a build exists" on a stale, git-ignored local `dist/search.js`; it is one of the 15 baseline failures and not caused by this branch. The four az104 files alone: 43 run, 40 pass, 3 skipped, 0 fail. `node exam_apps/az-104/source/build.mjs --check` reports "index.html is up to date." The orchestrator's full suite at ff2cd15: 266 tests, 250 pass, 15 fail (the baseline families), 1 TODO. |

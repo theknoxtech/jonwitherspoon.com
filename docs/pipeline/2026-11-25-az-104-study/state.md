@@ -11,7 +11,7 @@ Re-read at the start of every stage; update at the end of every stage.
 | Design round | 2 |
 | Prompt 1 (prototype review) | Answered 2026-11-30: approve; Word files stay in repo only; exam date about 12 weeks (default) |
 | Mockup review (visual work only) | Skipped: see Decided for Jon |
-| Plan | `docs/plans/in-progress/2026-11-25-az-104-study.md` |
+| Plan | `docs/plans/done-with-open-items/2026-11-25-az-104-study.md` |
 | Branch | `plan/az-104-study` (cut from `origin/dev`; there is no local `dev`) |
 | Base commit | 8a2700decf9c10fb8f235b3140bfe071f1e18d23 |
 | Work split | Front-end: app.html, site.json, tests/site.test.mjs. Back-end A: h.js, store.js, build.mjs, tests, .gitignore, CLAUDE.md. B: docs/study/az-104/*. C: d1.js to d5.js |
@@ -46,7 +46,7 @@ Re-read at the start of every stage; update at the end of every stage.
 - 2026-11-25: Stage 0: Jon approved installs. Installed Node 22.23.5 and Python 3.12.10 (winget), ran `npm ci` in the repo (node_modules is git-ignored), made a python-docx virtual environment in the session scratchpad (outside the repo). `npm ci` reported audit warnings; the security review will look at them.
 - 2026-11-25: Stage 1: launching Recon batch 1 and the three design specialists (round 1).
 - 2026-11-25: Stage 1: round 1 done (council/round-1-*.md), recon 01 and 02 saved, CVE report saved (nothing blocks; two conditions hold: no remote images, no AVIF; Vite 7.3.8, sharp 0.34.5). Launching round 2.
-- 2026-11-25: Stage 1 done (2 rounds, all three specialists). Stage 2: plan written at docs/plans/in-progress/2026-11-25-az-104-study.md. Next: advisor consult, commit, then Recon fact packs, then prototype build.
+- 2026-11-25: Stage 1 done (2 rounds, all three specialists). Stage 2: plan written at docs/plans/done-with-open-items/2026-11-25-az-104-study.md. Next: advisor consult, commit, then Recon fact packs, then prototype build.
 - 2026-11-25: Stage 2: advisor consulted; plan fixed (real baseline, testable AC4 and AC9, LF-normalised build check, Python path via AZ104_PYTHON, lab prerequisites). Plan committed (e16b3ea).
 - 2026-11-25: Stage 3 prep: five Recon fact packs saved (recon/03 to 07: identities, storage, compute, networking, monitor). A first attempt to copy three of them by an extraction agent failed (agent transcripts were empty); the orchestrator wrote them from the reports. Next: launch developers.
 - 2026-11-25: STOPPED FOR USAGE LIMIT (Jon: 5 hour window nearly used). Stage 3 prototype IN PROGRESS. Four developers were launched in parallel and may or may not have finished: frontend-dev (app.html, site.json, tests/site.test.mjs), backend-dev A (source/h.js, store.js, build.mjs, scan.mjs, tests/az104.test.mjs, exam_apps/az-104/CLAUDE.md, .gitignore), backend-dev B (docs/study/az-104/labs.json, study-plan.md, make_docs.py, requirements.txt, *.docx), backend-dev C (source/d1.js to d5.js). Each writes its report to build/ (frontend-dev-1.md, backend-dev-A-1.md, backend-dev-B-1.md, backend-dev-C-1.md); a missing report means that developer did not finish. Their files are in the working tree and NOT committed.
