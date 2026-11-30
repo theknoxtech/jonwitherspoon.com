@@ -15,7 +15,12 @@ function add(id, d, t, q, correct, wrong, e, l) {
   Q.push({ id, d, t, q, c: correct, w: wrong, e, l });
 }
 // addo(id, domain, topic, question, [steps in order], [extra steps that do not belong], [notes per step], explanation, link)
+// notes may be [] or left out; if given, it needs exactly one string per step.
 function addo(id, d, t, q, steps, extra, notes, e, l) {
   checkRecord(id, d, l, steps, 'steps');
+  if (notes === undefined || notes === null) notes = [];
+  if (!Array.isArray(notes) || (notes.length && (notes.length !== steps.length || !notes.every(n => typeof n === 'string')))) {
+    throw new Error('id ' + id + ': notes must be empty or hold one string per step (' + steps.length + ' steps)');
+  }
   Q.push({ id, d, t, q, type: 'order', steps, extra, notes, e, l });
 }

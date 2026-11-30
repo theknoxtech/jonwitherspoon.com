@@ -70,12 +70,13 @@ test('QC3 bank: answers valid, correct answer never the longest, multi-answer st
     console.log(`QC3 info: ${ties.length} single or multi questions where the correct answer ties for longest`);
 });
 
-test('QC3 bank: ordering questions carry a note for every step (the app prints q.notes[i])', () => {
+test('QC3 bank: ordering questions have no notes or exactly one string note per step', () => {
     const { __Q: Q } = loadData();
     const orders = Q.filter((q) => q.type === 'order');
     assert.ok(orders.length > 0);
-    const missing = orders.filter((q) => !Array.isArray(q.notes) || q.notes.length !== q.steps.length).map((q) => q.id);
-    assert.deepEqual(missing, [], `ordering questions without one note per step: ${missing.join(',')}`);
+    // Array.isArray works across the vm boundary; deepEqual against a local [] does not, so compare lengths.
+    const bad = orders.filter((q) => !Array.isArray(q.notes) || (q.notes.length !== 0 && (q.notes.length !== q.steps.length || !q.notes.every((n) => typeof n === 'string')))).map((q) => q.id);
+    assert.equal(bad.length, 0, `ordering questions with a broken notes list: ${bad.join(',')}`);
 });
 
 // ---------------------------------------------------------------- page harness
@@ -331,6 +332,7 @@ test('QC3 sequences: checked ordering answer shows no literal "undefined"', () =
     page.click('submit');
     assert.ok(page.evaluate('S.checked'));
     assert.doesNotMatch(page.view(), /undefined/);
+    assert.doesNotMatch(page.view(), /<span class="why"><\/span>/, 'no empty why span');
 });
 
 // ---------------------------------------------------------------- Word files and labs.json

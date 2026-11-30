@@ -142,6 +142,39 @@ test('the HTML self-check fails the build on forbidden constructs', () => {
     }
 });
 
+const ORDER = "'Topic', 'Put in order', ['one', 'two'], ['extra'], ";
+
+test('addo accepts empty or missing notes and fails the build on a bad notes list', () => {
+    const tail = " 'Because.', ML + 'azure/x');\n";
+    const ok = [`addo(2001, D2, ${ORDER}[],${tail}`, `addo(2001, D2, ${ORDER}undefined,${tail}`, `addo(2001, D2, ${ORDER}['a', 'b'],${tail}`];
+    for (const code of ok) {
+        const root = fixture({ 'exam_apps/az-104/source/d2.js': code });
+        try { const result = build(root); assert.equal(result.status, 0, `${code}: ${result.stderr}`); } finally { rmSync(root, { recursive: true, force: true }); }
+    }
+    const bad = { wrongLength: [`addo(2001, D2, ${ORDER}['only one'],${tail}`, /notes/], notString: [`addo(2001, D2, ${ORDER}['a', 5],${tail}`, /notes/], notArray: [`addo(2001, D2, ${ORDER}'text',${tail}`, /notes/] };
+    for (const [name, [code, pattern]] of Object.entries(bad)) {
+        const root = fixture({ 'exam_apps/az-104/source/d2.js': code });
+        try { const result = build(root); assert.equal(result.status, 1, name); assert.match(result.stderr, pattern, name); } finally { rmSync(root, { recursive: true, force: true }); }
+    }
+});
+
+test('a checked ordering answer shows no "undefined" and no empty why span when notes are empty', () => {
+    const page = readFileSync(join(repo, 'exam_apps/az-104/index.html'), 'utf8');
+    const from = page.indexOf('const esc =');
+    const stepFrom = page.indexOf('function stepOk');
+    const bodyFrom = page.indexOf('function orderBody');
+    const bodyTo = page.indexOf('function qView');
+    const context = vm.createContext({});
+    vm.runInContext(`${page.slice(from, page.indexOf('\n', from))}\n${page.slice(stepFrom, page.indexOf('\n}\n', stepFrom) + 3)}\n${page.slice(bodyFrom, bodyTo)}\nvar S = {checked: true};`, context);
+    const render = (notes) => vm.runInContext(`orderBody({seq: ['one', 'two'], q: {steps: ['one', 'two'], notes: ${JSON.stringify(notes)}}})`, context);
+    for (const html of [render([]), vm.runInContext("orderBody({seq: ['one'], q: {steps: ['one', 'two']}})", context)]) {
+        assert.doesNotMatch(html, /undefined/);
+        assert.doesNotMatch(html, /<span class="why"><\/span>/);
+        assert.match(html, /Correct sequence/);
+    }
+    assert.match(render(['n1', 'n2']), /<span class="why">n2<\/span>/);
+});
+
 test('labs need cost, break/fix and clean-up, and the secrets scan finds the bad patterns', () => {
     for (const [field, value] of [['cost', ''], ['cleanup', []], ['brk', []], ['id', 'zero']]) {
         const root = fixture({ 'docs/study/az-104/labs.json': JSON.stringify([{ ...LAB, [field]: value }]) });

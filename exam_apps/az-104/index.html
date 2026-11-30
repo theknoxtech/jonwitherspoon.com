@@ -309,8 +309,13 @@ function add(id, d, t, q, correct, wrong, e, l) {
   Q.push({ id, d, t, q, c: correct, w: wrong, e, l });
 }
 // addo(id, domain, topic, question, [steps in order], [extra steps that do not belong], [notes per step], explanation, link)
+// notes may be [] or left out; if given, it needs exactly one string per step.
 function addo(id, d, t, q, steps, extra, notes, e, l) {
   checkRecord(id, d, l, steps, 'steps');
+  if (notes === undefined || notes === null) notes = [];
+  if (!Array.isArray(notes) || (notes.length && (notes.length !== steps.length || !notes.every(n => typeof n === 'string')))) {
+    throw new Error('id ' + id + ': notes must be empty or hold one string per step (' + steps.length + ' steps)');
+  }
   Q.push({ id, d, t, q, type: 'order', steps, extra, notes, e, l });
 }
 
@@ -2920,7 +2925,7 @@ function orderBody(it){
     '<div class="col seq"><h3>Your sequence</h3><ol>' + (it.seq.length ? it.seq.map((t, i) => '<li class="step"><span class="no">' + (i + 1) + '.</span><span class="tx">' + esc(t) + '</span><span class="ctl"><button data-act="oup" data-i="' + i + '" aria-label="Move up"' + (i === 0 ? ' disabled' : '') + '>↑</button><button data-act="odown" data-i="' + i + '" aria-label="Move down"' + (i === it.seq.length - 1 ? ' disabled' : '') + '>↓</button><button data-act="orm" data-i="' + i + '" aria-label="Remove step">✕</button></span></li>').join('') : '<li class="empty">Pick steps from the left.</li>') + '</ol></div></div>';
   }
   const yours = it.seq.map((t, i) => '<li class="step ' + (stepOk(q, t, i) ? 'ok' : 'no2') + '"><span class="no">' + (i + 1) + '.</span><span class="tx">' + esc(t) + '</span></li>').join('');
-  const right = q.steps.map((t, i) => '<li class="step ok"><span class="no">' + (i + 1) + '.</span><span class="tx">' + esc(t) + '<span class="why">' + esc(q.notes[i]) + '</span></span></li>').join('');
+  const right = q.steps.map((t, i) => '<li class="step ok"><span class="no">' + (i + 1) + '.</span><span class="tx">' + esc(t) + (q.notes && typeof q.notes[i] === 'string' && q.notes[i] ? '<span class="why">' + esc(q.notes[i]) + '</span>' : '') + '</span></li>').join('');
   return '<div class="ord"><div class="col"><h3>Your sequence</h3><ol>' + (yours || '<li class="empty">You left this empty.</li>') + '</ol></div><div class="col"><h3>Correct sequence</h3><ol>' + right + '</ol></div></div>';
 }
 function qView(){
@@ -3162,7 +3167,7 @@ function planView(){
     DIDS.map(d => '<div class="dom"><div class="nm">' + d + '. ' + esc(DOM[d].name) + '<small>' + DOM[d].range + ' of the exam</small></div><div class="pc">' + DOM[d].range + '</div><div class="meter"><i style="width:' + Math.round(DOM[d].w * 100 / .30) + '%;background:' + DOM[d].v + '"></i></div></div>').join('') +
     '<p class="note">Domains 1 and 3 carry the most weight (20 to 25 percent each). Domains 2 and 4 are 15 to 20 percent, and Domain 5 is 10 to 15 percent.</p></section>' +
   '<h2 class="sec">' + esc(wkHead) + '</h2><div class="stack">' + (wk || '<section class="panel"><p class="note">Pick a later exam date above to build a plan.</p></section>') + '</div><div class="row" style="margin-top:10px"><button class="btn ghost sm" data-act="planrestart">Restart plan from today</button><span class="note">Your ticks are kept.</span></div>' +
-  (HAS_SEQ ? '<h2 class="sec">Setup sequences</h2><section class="panel stack"><p class="note">The order Microsoft documents. Steps marked interchangeable in the notes can swap. Practice them in Setup sequences.</p>' +
+  (HAS_SEQ ? '<h2 class="sec">Setup sequences</h2><section class="panel stack"><p class="note">The order Microsoft documents. Practice them in Setup sequences.</p>' +
     Q.filter(q => q.type === 'order').map(q => '<details><summary><span class="chip d' + q.d + '">Domain ' + q.d + '</span> ' + esc(q.q.replace(/ Some listed steps do not belong\./, '').replace(/^Place the steps in (the )?order (you would follow )?(to )?/i, '').replace(/\.$/, '')) + '</summary><ol style="margin:10px 0 0;padding-left:22px">' + q.steps.map(t => '<li style="margin-bottom:4px">' + esc(t) + '</li>').join('') + '</ol><p class="note" style="margin-top:8px">' + esc(q.e) + '</p></details>').join('') + '</section>' : '') +
   '<h2 class="sec">Know these cold</h2><section class="panel"><ul class="facts">' + FACTS.map(f => '<li>' + esc(f) + '</li>').join('') + '</ul></section>' +
   '<h2 class="sec">Official resources</h2><section class="panel"><ul class="link-list">' +
