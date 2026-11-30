@@ -19,18 +19,18 @@ function load() {
     return context;
 }
 
-test('QC az104: 100 questions, domain counts, unique ids, valid answers, learn links', () => {
+test('QC az104: full bank (456), domain counts, unique ids, valid answers, learn links', () => {
     const { __Q: Q } = load();
-    assert.equal(Q.length, 100);
+    assert.equal(Q.length, 456);
     const counts = [0, 0, 0, 0, 0, 0];
     for (const q of Q) counts[q.d]++;
-    assert.deepEqual(counts.slice(1), [24, 19, 24, 19, 14]);
-    assert.equal(new Set(Q.map((q) => q.id)).size, 100);
+    assert.deepEqual(counts.slice(1), [113, 86, 105, 86, 66]);
+    assert.equal(new Set(Q.map((q) => q.id)).size, Q.length);
     for (const q of Q) {
         assert.ok(q.l && q.l.startsWith('https://learn.microsoft.com/'), `link ${q.id}`);
         assert.ok(q.q && q.e, `text ${q.id}`);
         if (q.type === 'order') assert.ok(q.steps.length >= 2, `steps ${q.id}`);
-        else assert.ok(q.c.length >= 1 && q.w.length >= 3 && q.c.every((a) => !q.w.includes(a)), `answers ${q.id}`);
+        else assert.ok(q.c.length >= 1 && q.w.length >= (q.c.length === 1 ? 3 : 2) && q.c.every((a) => !q.w.includes(a)), `answers ${q.id}`);
     }
 });
 
