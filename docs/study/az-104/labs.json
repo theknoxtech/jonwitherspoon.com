@@ -61,9 +61,9 @@
           {
             "cmd": "az network vnet subnet update --resource-group rg-az104-lab00 --vnet-name vnet00 --name snet-vm --default-outbound true"
           },
-          "Create a small Linux VM with no public IP address and a generated SSH key (no password to leak). If a flag is rejected, run az vm create -h and check the spelling.",
+          "Create a small Linux VM with no public IP address and a generated SSH key (no password to leak). By default az vm create opens port 22 (Linux) or 3389 (Windows) to any source. Here --nsg-rule NONE keeps the network security group closed and the empty --public-ip-address means no public IP (in PowerShell write '\"\"' for the empty value). Use this form for every VM in every lab. If a flag is rejected, run az vm create -h and check the spelling.",
           {
-            "cmd": "az vm create --resource-group rg-az104-lab00 --name vm-lab00 --image Ubuntu2204 --size Standard_B2s --vnet-name vnet00 --subnet snet-vm --public-ip-address \"\" --generate-ssh-keys"
+            "cmd": "az vm create --resource-group rg-az104-lab00 --name vm-lab00 --image Ubuntu2204 --size Standard_B2s --vnet-name vnet00 --subnet snet-vm --nsg-rule NONE --public-ip-address \"\" --generate-ssh-keys"
           },
           "Turn on auto-shutdown. Portal: the VM > Operations > Auto-shutdown > On > choose a time (the default time zone is UTC) > optional notice > Save. CLI:",
           {
@@ -473,7 +473,7 @@
       2
     ],
     "time": "About 90 minutes",
-    "cost": "Approx. East US retail, 2026-11-25; check the pricing calculator. No storage rate is listed in the research; use a few tiny files for an hour. Lifecycle policies are free (you pay for Set Blob Tier operations). Soft-deleted data is billed at the normal rate. No VM is used.",
+    "cost": "Approx. East US retail, 2026-11-25; check the pricing calculator. Blob Hot LRS, list price, East US 2, checked 2026-11-30: $0.0184 per GB-month (first 50 TB), writes $0.05 per 10K operations, reads $0.004 per 10K (the lab account uses ZRS; its rate was not checked). A few tiny files for an hour cost almost nothing. Lifecycle policies are free (you pay for Set Blob Tier operations). Soft-deleted data is billed at the normal rate. No VM is used.",
     "region": "East US 2",
     "prereq": [
       "Azure CLI 2.0.78 or later.",
@@ -606,7 +606,7 @@
       2
     ],
     "time": "About 90 minutes",
-    "cost": "Approx. East US retail, 2026-11-25; check the pricing calculator. Linux B2s VM about $0.0416 per hour while it runs. No Azure Files storage rate is listed in the research. The provisioned size of a soft-deleted share still counts until its retention ends, so keep the share small.",
+    "cost": "Approx. East US retail, 2026-11-25; check the pricing calculator. Linux B2s VM about $0.0416 per hour while it runs. Azure Files Standard LRS (legacy), list price, East US 2, checked 2026-11-30: $0.06 per GB-month, write operations $0.015 per 10K (the lab account uses ZRS; its rate was not checked). The provisioned size of a soft-deleted share still counts until its retention ends, so keep the share small.",
     "region": "East US 2",
     "prereq": [
       "Lab 4 is helpful but not required.",
@@ -658,7 +658,7 @@
             "cmd": "az network vnet subnet update -g rg-az104-lab05 --vnet-name vnet05 -n snet-vm --default-outbound true"
           },
           {
-            "cmd": "az vm create -g rg-az104-lab05 -n vm-lab05 --image Ubuntu2204 --size Standard_B2s --vnet-name vnet05 --subnet snet-vm --public-ip-address \"\" --generate-ssh-keys"
+            "cmd": "az vm create -g rg-az104-lab05 -n vm-lab05 --image Ubuntu2204 --size Standard_B2s --vnet-name vnet05 --subnet snet-vm --nsg-rule NONE --public-ip-address \"\" --generate-ssh-keys"
           },
           "If a flag is rejected, run az vm create -h. You will reach the VM with Run Command, so no inbound port is opened.",
           "Mounting on Linux needs the cifs-utils package. Install it with the VM's package manager through Run Command, then mount with the documented pattern, using a credentials file that holds the account name and an access key (the key must not be saved in your notes; read it at run time, see az storage account keys list -h):",
@@ -805,7 +805,7 @@
             "cmd": "az network vnet subnet update -g rg-az104-lab06 --vnet-name vnet06 -n snet-vm --default-outbound true"
           },
           {
-            "cmd": "az vm create -g rg-az104-lab06 -n vm-lab06 --image Ubuntu2204 --size Standard_B2s --vnet-name vnet06 --subnet snet-vm --public-ip-address \"\" --generate-ssh-keys --encryption-at-host"
+            "cmd": "az vm create -g rg-az104-lab06 -n vm-lab06 --image Ubuntu2204 --size Standard_B2s --vnet-name vnet06 --subnet snet-vm --nsg-rule NONE --public-ip-address \"\" --generate-ssh-keys --encryption-at-host"
           },
           "If a flag is rejected, run az vm create -h. Turn on auto-shutdown (Portal: VM > Operations > Auto-shutdown > On > time > Save; the default time zone is UTC):",
           {
@@ -835,7 +835,7 @@
         "t": "Build: connect with Bastion Developer, then resize",
         "s": [
           "Bastion is a managed way to open a remote session in the browser without a public IP. Portal: the VM > Connect > Bastion > choose the authentication type that matches the SSH key az generated > Connect. It deploys on first connect in seconds and stays deployed.",
-          "If the connection fails, open the VM's Networking blade and check the effective rules. Do not fix it by opening port 22 to Any, Internet or *. Use Run Command instead, which needs no inbound port:",
+          "The VM must allow port 22 inbound for Bastion Developer, but the documentation does not name the source it connects from, so do not open 22 to Internet. If the connection fails, open the VM's Networking blade and check the effective rules. Do not fix it by opening port 22 to Any, Internet or *. Use Run Command instead, which needs no inbound port:",
           {
             "cmd": "az vm run-command invoke -g rg-az104-lab06 -n vm-lab06 --command-id RunShellScript --scripts \"hostname && uptime\""
           },
@@ -944,9 +944,9 @@
             "cmd": "az network vnet subnet update -g rg-az104-lab07 --vnet-name vnet07 -n snet-vmss --default-outbound true"
           },
           {
-            "cmd": "az vmss create -g rg-az104-lab07 -n ss07 --image Ubuntu2204 --orchestration-mode Flexible --instance-count 2 --admin-username azureuser --generate-ssh-keys --vnet-name vnet07 --subnet snet-vmss"
+            "cmd": "az vmss create -g rg-az104-lab07 -n ss07 --image Ubuntu2204 --orchestration-mode Flexible --instance-count 2 --admin-username azureuser --generate-ssh-keys --vnet-name vnet07 --subnet snet-vmss --lb \"\" --public-ip-address \"\""
           },
-          "If a flag is rejected, run az vmss create -h. Then open every new resource in the group (Overview, Networking). The scale set may create a load balancer or network rules. If any rule allows inbound 22 or 3389 from Any, Internet or *, delete that rule now.",
+          "By default az vmss create makes a Standard load balancer and a public IP. The empty --lb and --public-ip-address values mean none, so nothing is opened to the internet (in PowerShell write '\"\"' for an empty value). If a flag is rejected, run az vmss create -h. Then open every new resource in the group (Overview, Networking) and confirm no rule allows inbound 22 or 3389 from Any, Internet or *.",
           {
             "cmd": "az vmss list-instances -g rg-az104-lab07 -n ss07 -o table"
           }
@@ -1031,7 +1031,7 @@
       3
     ],
     "time": "About 2 hours",
-    "cost": "Approx. East US retail, 2026-11-25; check the pricing calculator. No rate for an App Service Standard (S1) plan, Container Instances or Container Apps is listed in the research. Deployment slots cost nothing extra. Container Instances billing starts when the first image pull starts and ends when the group stops. Container Apps default to a minimum of 0 replicas. Delete the group the same day.",
+    "cost": "Approx. East US retail, 2026-11-25; check the pricing calculator. List prices, East US 2, checked 2026-11-30: App Service Free F1 $0.00 per hour; Basic B1 Linux $0.017 per hour, Windows $0.075 per hour (no rate was checked for the Standard S1 plan the slots need, so look it up in the calculator); Container Instances Linux $0.0405 per vCPU-hour and $0.00445 per GB-hour; Container Apps vCPU active $0.000024 per second and memory $0.000003 per GiB-second, with a monthly free grant per subscription of 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests. Deployment slots cost nothing extra. Container Instances billing starts when the first image pull starts and ends when the group stops. Container Apps default to a minimum of 0 replicas. Delete the group the same day.",
     "region": "East US 2",
     "prereq": [
       "Azure Container Instances and Container Apps may need resource providers registered on a new subscription (steps below).",
@@ -1221,10 +1221,10 @@
         "s": [
           "Create vm-web in snet-web and vm-app in snet-app with a generated SSH key and no public IP. If a flag is rejected, run az vm create -h.",
           {
-            "cmd": "az vm create -g rg-az104-lab09 -n vm-web --image Ubuntu2204 --size Standard_B2s --vnet-name vnet9 --subnet snet-web --public-ip-address \"\" --generate-ssh-keys"
+            "cmd": "az vm create -g rg-az104-lab09 -n vm-web --image Ubuntu2204 --size Standard_B2s --vnet-name vnet9 --subnet snet-web --nsg-rule NONE --public-ip-address \"\" --generate-ssh-keys"
           },
           {
-            "cmd": "az vm create -g rg-az104-lab09 -n vm-app --image Ubuntu2204 --size Standard_B2s --vnet-name vnet9 --subnet snet-app --public-ip-address \"\" --generate-ssh-keys"
+            "cmd": "az vm create -g rg-az104-lab09 -n vm-app --image Ubuntu2204 --size Standard_B2s --vnet-name vnet9 --subnet snet-app --nsg-rule NONE --public-ip-address \"\" --generate-ssh-keys"
           },
           "Put each VM's network card in its ASG. Portal: VM > Networking > Application security groups > Configure. If the az vm create command has no ASG flag, read az network nic ip-config update -h.",
           "Note each VM's private IP in the portal (they should be 10.9.1.4 and 10.9.2.4; use yours below)."
@@ -1237,7 +1237,7 @@
           {
             "cmd": "az network bastion create -n bas9 -g rg-az104-lab09 --sku Developer --vnet-name vnet9"
           },
-          "If Bastion cannot connect, do not open port 22 to Any, Internet or *. Use Run Command, which needs no inbound port. Test that vm-web can reach vm-app on port 22:",
+          "Bastion Developer works in the same virtual network only, and East US 2 is on its list. The VM must allow port 22 inbound, but the documentation does not name the source for the Developer SKU, so never open 22 to Internet. If Bastion cannot connect, do not open port 22 to Any, Internet or *. Use Run Command, which needs no inbound port. Test that vm-web can reach vm-app on port 22:",
           {
             "cmd": "az vm run-command invoke -g rg-az104-lab09 -n vm-web --command-id RunShellScript --scripts \"nc -zvw3 10.9.2.4 22\""
           }
@@ -1347,10 +1347,10 @@
             "cmd": "az network vnet subnet update -g rg-az104-lab10 --vnet-name vnet-b -n snet-b --default-outbound true"
           },
           {
-            "cmd": "az vm create -g rg-az104-lab10 -n vm-a --image Ubuntu2204 --size Standard_B2s --vnet-name vnet-a --subnet snet-a --public-ip-address \"\" --generate-ssh-keys"
+            "cmd": "az vm create -g rg-az104-lab10 -n vm-a --image Ubuntu2204 --size Standard_B2s --vnet-name vnet-a --subnet snet-a --nsg-rule NONE --public-ip-address \"\" --generate-ssh-keys"
           },
           {
-            "cmd": "az vm create -g rg-az104-lab10 -n vm-b --image Ubuntu2204 --size Standard_B2s --vnet-name vnet-b --subnet snet-b --public-ip-address \"\" --generate-ssh-keys"
+            "cmd": "az vm create -g rg-az104-lab10 -n vm-b --image Ubuntu2204 --size Standard_B2s --vnet-name vnet-b --subnet snet-b --nsg-rule NONE --public-ip-address \"\" --generate-ssh-keys"
           },
           "If a flag is rejected, run az vm create -h. Their private IPs should be 10.10.1.4 and 10.20.1.4; confirm in the portal."
         ]
@@ -1463,7 +1463,7 @@
       4
     ],
     "time": "About 2 hours",
-    "cost": "Approx. East US retail, 2026-11-25; check the pricing calculator. Two Linux B2s VMs are about $0.0416 per hour each. A Standard IPv4 static public IP is about $0.005 per hour. No Standard Load Balancer rate is listed in the research. Optional Application Gateway is costly: Standard v2 has a fixed hourly charge of about $0.20 plus about $0.008 per capacity unit (the Learn pricing page example for East US is $0.246 per hour, about $179.58 for a 730-hour month for the fixed part alone; WAF v2 is $0.443 per hour in that example), even with minimum instances at 0.",
+    "cost": "Approx. East US retail, 2026-11-25; check the pricing calculator. Two Linux B2s VMs are about $0.0416 per hour each. A Standard IPv4 static public IP is about $0.005 per hour. No Standard Load Balancer rate was verified for East US 2. Optional Application Gateway is costly: Standard v2 has a fixed hourly charge of about $0.20 plus about $0.008 per capacity unit (the Learn pricing page example for East US is $0.246 per hour, about $179.58 for a 730-hour month for the fixed part alone; WAF v2 is $0.443 per hour in that example), even with minimum instances at 0.",
     "region": "East US 2",
     "prereq": [
       "The Basic Load Balancer and Basic public IP were retired on September 30, 2025, so this lab uses Standard for both.",
@@ -1512,12 +1512,12 @@
           {
             "cmd": "az network nsg rule create -g rg-az104-lab11 --nsg-name nsg11 -n Allow-Web --priority 200 --direction Inbound --access Allow --protocol Tcp --destination-port-ranges 80"
           },
-          "Create a text file named cloud-init.txt whose first line is #cloud-config and which lists the nginx package under packages:. It installs the web server on first boot. Then create two VMs with no public IP, using it as custom data. If a flag is rejected, run az vm create -h.",
+          "The VMs use --nsg-rule NONE and no public IP, so the only inbound rule in this lab is Allow-Web on port 80; nothing allows 22 or 3389 from Any or Internet. Create a text file named cloud-init.txt whose first line is #cloud-config and which lists the nginx package under packages:. It installs the web server on first boot. Then create two VMs with no public IP, using it as custom data. If a flag is rejected, run az vm create -h.",
           {
-            "cmd": "az vm create -g rg-az104-lab11 -n vm-lb1 --image Ubuntu2204 --size Standard_B2s --vnet-name vnet11 --subnet snet-web --nsg nsg11 --public-ip-address \"\" --custom-data cloud-init.txt --generate-ssh-keys"
+            "cmd": "az vm create -g rg-az104-lab11 -n vm-lb1 --image Ubuntu2204 --size Standard_B2s --vnet-name vnet11 --subnet snet-web --nsg nsg11 --nsg-rule NONE --public-ip-address \"\" --custom-data cloud-init.txt --generate-ssh-keys"
           },
           {
-            "cmd": "az vm create -g rg-az104-lab11 -n vm-lb2 --image Ubuntu2204 --size Standard_B2s --vnet-name vnet11 --subnet snet-web --nsg nsg11 --public-ip-address \"\" --custom-data cloud-init.txt --generate-ssh-keys"
+            "cmd": "az vm create -g rg-az104-lab11 -n vm-lb2 --image Ubuntu2204 --size Standard_B2s --vnet-name vnet11 --subnet snet-web --nsg nsg11 --nsg-rule NONE --public-ip-address \"\" --custom-data cloud-init.txt --generate-ssh-keys"
           }
         ]
       },
@@ -1588,7 +1588,7 @@
       5
     ],
     "time": "About 3 hours, plus waiting for the first backup (about 20 minutes)",
-    "cost": "Approx. East US retail, 2026-11-25; check the pricing calculator. Linux B2s VM about $0.0416 per hour. Log Analytics ingestion is the largest Azure Monitor charge; querying is free (except Basic or Auxiliary logs and long-term retention), and platform metrics and the Activity log are free. No rate for Log Analytics ingestion or backup storage is listed in the research. Recovery Services vault soft delete: the first 14 days are free, then extra days bill.",
+    "cost": "Approx. East US retail, 2026-11-25; check the pricing calculator. Linux B2s VM about $0.0416 per hour. Log Analytics ingestion is the largest Azure Monitor charge; querying is free (except Basic or Auxiliary logs and long-term retention), and platform metrics and the Activity log are free. List prices, East US 2, checked 2026-11-30: Log Analytics ingestion $2.30 per GB, retention $0.12 per GB-month, with 5 GB per month free (medium confidence); Azure Backup for a VM about $10.00 per protected instance per month (tier detail not verified) plus backup storage $0.0224 per GB-month. Recovery Services vault soft delete: the first 14 days are free, then extra days bill.",
     "region": "East US 2",
     "prereq": [
       "Register the providers: Microsoft.Insights, Microsoft.OperationalInsights and Microsoft.RecoveryServices (az provider register --namespace <name> for each, or Register-AzResourceProvider -ProviderNamespace \"Microsoft.RecoveryServices\"). Also Microsoft.DevTestLab for auto-shutdown.",
@@ -1633,7 +1633,7 @@
             "cmd": "az network vnet subnet update -g rg-az104-lab12 --vnet-name vnet12 -n snet-vm --default-outbound true"
           },
           {
-            "cmd": "az vm create -g rg-az104-lab12 -n vm-lab12 --image Ubuntu2204 --size Standard_B2s --vnet-name vnet12 --subnet snet-vm --public-ip-address \"\" --generate-ssh-keys"
+            "cmd": "az vm create -g rg-az104-lab12 -n vm-lab12 --image Ubuntu2204 --size Standard_B2s --vnet-name vnet12 --subnet snet-vm --nsg-rule NONE --public-ip-address \"\" --generate-ssh-keys"
           }
         ]
       },
@@ -1747,8 +1747,8 @@
       },
       {
         "sym": "Vault delete fails: Recovery Services vault cannot be deleted as there are backup items in soft deleted state in the vault. The soft deleted items are permanently deleted after 14 days of delete operation. (the text may not match newer vault soft-delete behaviour)",
-        "cause": "Soft delete cannot be disabled in public Azure regions, so deleted backup data waits 14 days (14 to 180 if you raised the retention before deleting).",
-        "fix": "Wait for expiry, keeping the vault group; because the vault lives in its own group, the VM group still deletes. The first 14 days are free."
+        "cause": "Deleted backup data is kept in a soft-deleted state and still counts as backup items. It is purged after 14 days by default (14 to 180 if you raised the retention before deleting).",
+        "fix": "Undelete the soft-deleted items, disable soft delete (portal: the vault's Properties > Security Settings), and delete the backup data again; otherwise wait for the 14 days to pass. Deleting the resource group that holds the vault fails while this is outstanding, which is why the vault has its own group and the VM group still deletes. The first 14 days of soft-deleted storage are free."
       },
       {
         "sym": "Backups fail after a file recovery (UserErrorUnableToOpenMount).",
@@ -1763,11 +1763,12 @@
     ],
     "cleanup": [
       "Clean up the lab: delete the alert rules, the alert processing rule, the action group and the diagnostic setting first (delete diagnostic settings before deleting a resource). If you opened a file recovery session, click Unmount disks. If multi-user authorization (Resource Guard) is on, get approval first.",
-      "Stop protection and delete the backup data (the item enters a soft-deleted state). If the command asks you to confirm, read the item name first: az backup protection disable -g rg-az104-lab12-vault --vault-name <vault-name> --container-name vm-lab12 --item-name vm-lab12 --backup-management-type AzureIaaSVM --delete-backup-data true",
-      "Check what is left: az backup vault list-soft-deleted-containers -g rg-az104-lab12-vault --name <vault-name> --backup-management-type AzureIaasVM. Remove any registered storage accounts, MARS or MABS servers, replicated items or private endpoints.",
-      "Delete the vault: az backup vault delete -g rg-az104-lab12-vault -n <vault-name>. A deleted Log Analytics workspace is soft-deleted for 14 days and its name stays reserved, so pick a new name next time.",
-      "Delete the VM group rg-az104-lab12 with its confirmation prompt (Portal: Delete resource group > type the group name). CLI, no auto-confirm flag: az group delete --name rg-az104-lab12",
-      "Delete the resource group rg-az104-lab12-vault the same way (CLI: az group delete --name rg-az104-lab12-vault). If it refuses because backup items are still soft deleted, keep the group, check back after 14 days, and delete it then. The research could not confirm whether a group delete succeeds while soft-deleted items remain."
+      "Stop protection and delete the backup data for every protected item. The command prompts you to confirm (it only skips the prompt with an auto-confirm flag, which you should not use); read the item name before you answer: az backup protection disable -g rg-az104-lab12-vault --vault-name <vault-name> --container-name vm-lab12 --item-name vm-lab12 --backup-management-type AzureIaaSVM --delete-backup-data true",
+      "A vault cannot be deleted while it holds protected items, backup data, soft-deleted data or registered storage accounts. The deleted item is now soft-deleted. Undelete it, disable soft delete (portal: the vault's Properties > Security Settings), and delete the backup data again; otherwise it is purged after 14 days. Check what is left: az backup vault list-soft-deleted-containers -g rg-az104-lab12-vault --name <vault-name> --backup-management-type AzureIaasVM. The CLI path covers Azure VM backups only.",
+      "Remove any registered storage accounts, MARS or MABS servers, replicated items or private endpoints.",
+      "Delete the vault (it also prompts for confirmation): az backup vault delete -g rg-az104-lab12-vault -n <vault-name>. A deleted Log Analytics workspace is soft-deleted for 14 days and its name stays reserved, so pick a new name next time.",
+      "Delete the VM group rg-az104-lab12 (Portal: Delete resource group > type the group name). The CLI prompts for confirmation unless you add an auto-confirm flag, so leave it off: az group delete --name rg-az104-lab12",
+      "Delete the resource group rg-az104-lab12-vault the same way: az group delete --name rg-az104-lab12-vault. Deleting a group that holds a vault fails while backup items or soft-deleted data are outstanding, so finish the steps above first, or wait the 14 days and try again."
     ],
     "exam": [
       "Platform metrics are collected automatically and kept 93 days; a chart queries at most 30 days. Log Analytics default retention is 30 days (Usage and AzureActivity 90 days, free); a deleted workspace is soft-deleted for 14 days.",
@@ -1776,7 +1777,7 @@
       "KQL: case sensitive; == is case sensitive and =~ is not; default time range is the last 24 hours; take returns arbitrary rows; top n by column sorts.",
       "Alerts: stateful alerts fire once until resolved; metric alerts resolve after 3 consecutive checks without the condition; activity log alerts are stateless. Up to 5 action groups per alert rule; email receivers must pass an OTP check within 30 minutes.",
       "Alert processing rules (formerly action rules) can Suppress notifications or Apply action groups; suppression wins; they do not affect Service Health alerts.",
-      "Recovery Services vault: default storage GRS; the vault must be in the same region as the VM; soft delete cannot be disabled in public regions, retention 14 days by default (14 to 180). Default VM policy is daily, kept 30 days, 2 days of instant-recovery snapshots.",
+      "Recovery Services vault: default storage GRS; the vault must be in the same region as the VM; soft delete retention is 14 days by default (14 to 180); Microsoft's Learn pages disagree on whether it can be switched off, so check the current page. Default VM policy is daily, kept 30 days, 2 days of instant-recovery snapshots.",
       "File recovery script is valid 12 hours and needs outbound ports 3260 and 443; Marketplace VMs restore only as disks. Backup reports need diagnostic settings to Log Analytics.",
       "Advisor has 5 categories: Reliability, Security, Performance, Cost, Operational excellence, and is free."
     ],
