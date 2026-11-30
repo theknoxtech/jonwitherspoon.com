@@ -5,3 +5,8 @@ I have a a Azure subscription that is for home labs. I am wanting to study for t
 # Answers given along the way
 
 (none yet)
+
+## Prototype review answers (2026-11-30)
+- Approve the prototype for hardening.
+- Word files: repo only (docs/study/az-104/).
+- Exam date: about 12 weeks (keep the app default).
