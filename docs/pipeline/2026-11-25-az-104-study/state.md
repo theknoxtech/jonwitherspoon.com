@@ -7,7 +7,7 @@ Re-read at the start of every stage; update at the end of every stage.
 | Request | AZ-104 study plan and labs as Word documents, plus an MD-102-style AZ-104 practice app, previewable locally before deploy |
 | Size | Normal: a multi-file feature that copies an existing, documented app pattern (new project size avoided because the design is largely fixed) |
 | Exposure | Public: the app is served from jonwitherspoon.com (project CLAUDE.md says Public); Critical, High and Medium findings block the merge |
-| Stage | 7 Security review (QC pass, round 4) |
+| Stage | 8 Merge prompt |
 | Design round | 2 |
 | Prompt 1 (prototype review) | Answered 2026-11-30: approve; Word files stay in repo only; exam date about 12 weeks (default) |
 | Mockup review (visual work only) | Skipped: see Decided for Jon |
@@ -16,8 +16,8 @@ Re-read at the start of every stage; update at the end of every stage.
 | Base commit | 8a2700decf9c10fb8f235b3140bfe071f1e18d23 |
 | Work split | Front-end: app.html, site.json, tests/site.test.mjs. Back-end A: h.js, store.js, build.mjs, tests, .gitignore, CLAUDE.md. B: docs/study/az-104/*. C: d1.js to d5.js |
 | QC failed rounds | 1 of 3 (round 3 failed; fix verified in round 4, pass) |
-| Security review | Not yet |
-| Logged for later | 0 (Critical 0, High 0, Medium 0, Low 0, Info 0) |
+| Security review | Run 1 done 2026-11-30: PASS, 0 blocking (SEC-012 Low, SEC-013 to 016 Info logged for later) |
+| Logged for later | 5 new this run (Critical 0, High 0, Medium 0, Low 1, Info 4) plus 10 earlier |
 | Waiting on Jon for | Nothing (installs approved) |
 
 ## Decided for Jon
@@ -58,3 +58,4 @@ Re-read at the start of every stage; update at the end of every stage.
 - 2026-11-30: Stage 4 done. Jon answered: approve for hardening; Word files in the repo only (docs/study/az-104/); exam date about 12 weeks (keep default). Plan moved to docs/plans/in-progress/. Stage 5: growing the bank toward about 450 in five domain files, rewording cost lines.
 - 2026-11-30: Stage 5 done: bank grown to 456 (D1 113, D2 86, D3 105, D4 86, D5 66), cost wording fixed, recon/09 (Container Apps limits: 3023 correct; Contributor cannot assign roles; group licensing P1 NOT verified; Policy effects). QC report 3: FAIL, one defect: 28 ordering questions have empty `notes`, so app.html orderBody prints "undefined" per step. 53-question fact spot check found no contradictions. Full suite 264 tests, 15 baseline fails plus 2 new tests for the defect. Fix loop round 1 started. Not tested: negative `i` or oversized pick indexes in a hand-edited run in localStorage (pass to security review). Browser checks still need Jon.
 - 2026-11-30: Fix for F1 committed (ff2cd15). QC round 4: PASS (28 ordering questions render with no undefined; build rule for notes tested). Next: stage 7 security review.
+- 2026-11-30: Stage 7 done. Security review: docs/security/reviews/2026-11-30-plan-az-104-study-run-1.md, no blocking findings; issues.md and review-later.md updated (SEC-012 to SEC-016; SEC-007 note about porting cleanBackup to MD-102). Next: stage 8 merge prompt (merge into dev only).
