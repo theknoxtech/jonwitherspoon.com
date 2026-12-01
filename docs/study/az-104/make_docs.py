@@ -146,7 +146,7 @@ def add_table(document: DocumentObject, rows: List[List[str]]) -> None:
     for row_index, cells in enumerate(rows):
         for column_index, cell_text in enumerate(cells[:len(rows[0])]):
             paragraph = table.cell(row_index, column_index).paragraphs[0]
-            add_inline(paragraph, cell_text, Pt(8))
+            add_inline(paragraph, cell_text, Pt(10))
             if row_index == 0:
                 for run in paragraph.runs:
                     run.bold = True
