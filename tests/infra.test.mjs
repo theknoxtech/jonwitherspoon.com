@@ -10,7 +10,7 @@ const config = JSON.parse(read('public/staticwebapp.config.json'));
 const workflow = read('.github/workflows/deploy.yml');
 const packageJson = JSON.parse(read('package.json'));
 const builtLabs = join(root, 'dist/exam_apps');
-const labFiles = ['exam_apps/md-102/index.html', 'exam_apps/md-102/kql-lab.html'];
+const labFiles = ['exam_apps/md-102/index.html', 'exam_apps/md-102/kql-lab.html', 'exam_apps/az-104/index.html'];
 
 function walk(directory) {
     return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -80,7 +80,7 @@ test('workflow permissions, triggers and secrets', () => {
     assert.match(workflow, /run: npm ci$/m);
     assert.doesNotMatch(workflow, /npm install/);
     assert.match(workflow, /skip_app_build: true/);
-    assert.match(workflow, /skip_api_build: true/);
+    assert.doesNotMatch(workflow, /skip_api_build|production_branch/);
     assert.match(workflow, /app_location: dist/);
     assert.match(workflow, /head\.repo\.full_name == github\.repository/);
     assert.match(workflow, /dependabot\[bot\]/);

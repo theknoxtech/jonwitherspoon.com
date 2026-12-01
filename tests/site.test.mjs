@@ -106,7 +106,11 @@ test('no built page contains "[TO SUPPLY" (production deploys with FAIL_ON_PLACE
 
 test('portfolio page has certifications with verify links, past exams, education', () => {
     const html = readPage('portfolio/index.html');
-    assert.equal(countMatches(html, /class="cert"/g), 7, 'expected seven certifications');
+    assert.equal(countMatches(html, /class="cert"/g), 8, 'expected eight certifications');
+    const endpoint = html.slice(html.indexOf('Microsoft 365 Certified: Endpoint Administrator Associate'));
+    assert.ok(endpoint.length > 0, 'MD-102 certification missing');
+    assert.match(endpoint.slice(0, endpoint.indexOf('</li>')), /Earned 24 Nov 2026/);
+    assert.match(endpoint.slice(0, endpoint.indexOf('</li>')), /href="https:\/\/learn\.microsoft\.com\/api\/credentials\/share\/en-us\/JonWitherspoon-9260\/3AD0B06E7370667D\?sharingId=76B3F23CC8D338C8"/);
     assert.equal(countMatches(html, /class="exam"/g), 1, 'expected one past exam');
     assert.match(html, /Verify on/);
     const sc300 = html.slice(html.indexOf('Identity and Access Administrator Associate', html.indexOf('class="cert"')));
@@ -263,22 +267,26 @@ test('study labs strip: one button per lab with a link (the button is the link);
     const html = readPage('index.html');
     const strip = html.slice(html.indexOf('<section class="lab-strip"'), html.indexOf('</section>', html.indexOf('<section class="lab-strip"')));
     assert.match(strip, /<a class="button button-secondary" href="\/exam_apps\/md-102\/">MD-102<\/a>/);
-    assert.equal(countMatches(strip, /<a /g), 1, 'only the MD-102 button is a link');
+    assert.match(strip, /<a class="button button-secondary" href="\/exam_apps\/az-104\/">AZ-104<\/a>/);
+    assert.equal(countMatches(strip, /<a /g), 2, 'only the MD-102 and AZ-104 buttons are links');
     assert.match(strip, /<span class="chip chip-amber mono">SC-300 planned<\/span>/);
-    assert.match(strip, /<span class="chip chip-amber mono">AZ-104 planned<\/span>/);
+    assert.doesNotMatch(strip, /AZ-104 planned/);
     assert.doesNotMatch(strip, /All labs|Open MD-102/);
 });
 
-test('labs page: every lab link is a button to its page, same style and size; AZ-104 is planned without a button; currentFor shows', () => {
+test('labs page: every lab link is a button to its page, same style and size; AZ-104 is in progress with its own button; currentFor shows', () => {
     const html = readPage('labs/index.html');
     assert.match(html, /<a class="button button-primary" href="\/exam_apps\/md-102\/">MD-102<\/a>/);
     assert.match(html, /<a class="button button-primary" href="\/exam_apps\/md-102\/kql-lab\.html">KQL Lab<\/a>/);
     assert.doesNotMatch(html, /class="companions"|class="text-link"/);
     assert.match(html, /Current for the October 2026 exam update/);
     const az = html.slice(html.indexOf('AZ-104'));
-    assert.match(az.slice(0, az.indexOf('</li>')), /Microsoft Azure Administrator/);
-    assert.doesNotMatch(az.slice(0, az.indexOf('</li>')), /<a /);
-    assert.match(az.slice(0, az.indexOf('</li>')), /status status-planned/);
+    const azRow = az.slice(0, az.indexOf('</li>'));
+    assert.match(azRow, /Azure Administrator practice app/);
+    assert.match(azRow, /<a class="button button-primary" href="\/exam_apps\/az-104\/">AZ-104<\/a>/);
+    assert.match(azRow, /status status-progress/);
+    assert.doesNotMatch(azRow, /status-planned/);
+    assert.match(html, /Current for the April 2026 exam outline/);
 });
 
 test('home layout: compact hero with profile card, Articles (empty state), A few projects, Study labs strip', () => {

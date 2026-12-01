@@ -12,6 +12,9 @@ dist/
 # Node
 node_modules/
 
+# Python virtual environment (used only to make the AZ-104 Word files)
+.venv/
+
 # Local environment files (never commit)
 .env
 .env.*
