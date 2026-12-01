@@ -248,9 +248,13 @@
         },
         {
             "code": "AZ-104",
-            "name": "Microsoft Azure Administrator",
-            "status": "planned",
-            "links": []
+            "name": "Azure Administrator practice app",
+            "status": "in-progress",
+            "updated": "2026-11-25",
+            "currentFor": "Current for the April 2026 exam outline",
+            "links": [
+                { "label": "AZ-104", "path": "/exam_apps/az-104/" }
+            ]
         }
     ]
 }

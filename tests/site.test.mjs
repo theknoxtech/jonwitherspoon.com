@@ -267,22 +267,26 @@ test('study labs strip: one button per lab with a link (the button is the link);
     const html = readPage('index.html');
     const strip = html.slice(html.indexOf('<section class="lab-strip"'), html.indexOf('</section>', html.indexOf('<section class="lab-strip"')));
     assert.match(strip, /<a class="button button-secondary" href="\/exam_apps\/md-102\/">MD-102<\/a>/);
-    assert.equal(countMatches(strip, /<a /g), 1, 'only the MD-102 button is a link');
+    assert.match(strip, /<a class="button button-secondary" href="\/exam_apps\/az-104\/">AZ-104<\/a>/);
+    assert.equal(countMatches(strip, /<a /g), 2, 'only the MD-102 and AZ-104 buttons are links');
     assert.match(strip, /<span class="chip chip-amber mono">SC-300 planned<\/span>/);
-    assert.match(strip, /<span class="chip chip-amber mono">AZ-104 planned<\/span>/);
+    assert.doesNotMatch(strip, /AZ-104 planned/);
     assert.doesNotMatch(strip, /All labs|Open MD-102/);
 });
 
-test('labs page: every lab link is a button to its page, same style and size; AZ-104 is planned without a button; currentFor shows', () => {
+test('labs page: every lab link is a button to its page, same style and size; AZ-104 is in progress with its own button; currentFor shows', () => {
     const html = readPage('labs/index.html');
     assert.match(html, /<a class="button button-primary" href="\/exam_apps\/md-102\/">MD-102<\/a>/);
     assert.match(html, /<a class="button button-primary" href="\/exam_apps\/md-102\/kql-lab\.html">KQL Lab<\/a>/);
     assert.doesNotMatch(html, /class="companions"|class="text-link"/);
     assert.match(html, /Current for the October 2026 exam update/);
     const az = html.slice(html.indexOf('AZ-104'));
-    assert.match(az.slice(0, az.indexOf('</li>')), /Microsoft Azure Administrator/);
-    assert.doesNotMatch(az.slice(0, az.indexOf('</li>')), /<a /);
-    assert.match(az.slice(0, az.indexOf('</li>')), /status status-planned/);
+    const azRow = az.slice(0, az.indexOf('</li>'));
+    assert.match(azRow, /Azure Administrator practice app/);
+    assert.match(azRow, /<a class="button button-primary" href="\/exam_apps\/az-104\/">AZ-104<\/a>/);
+    assert.match(azRow, /status status-progress/);
+    assert.doesNotMatch(azRow, /status-planned/);
+    assert.match(html, /Current for the April 2026 exam outline/);
 });
 
 test('home layout: compact hero with profile card, Articles (empty state), A few projects, Study labs strip', () => {
