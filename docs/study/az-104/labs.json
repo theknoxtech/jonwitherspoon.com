@@ -297,9 +297,13 @@
       {
         "t": "Build: prove a denied action",
         "s": [
-          "Sign in as Lab User in a private window (or az login with that account). Lab User has only Reader here, so deleting the group must be refused. If the CLI asks you to confirm a delete, answer no.",
+          "Sign in as Lab User in a private window (or az login with that account). Before you try anything, check which identity the CLI is using and read the user name that comes back. It must be Lab User, not you:",
           {
-            "cmd": "az group delete --name rg-az104-lab02"
+            "cmd": "az account show"
+          },
+          "Lab User has only Reader here, so changing the group must be refused. Try a harmless change, adding a tag to the group (Portal: rg-az104-lab02 > Tags, then try to save a tag):",
+          {
+            "cmd": "az tag update --resource-id \"/subscriptions/<your-subscription-id>/resourceGroups/rg-az104-lab02\" --operations Merge --tags env=lab"
           },
           "If a role change does not seem to apply, wait a few minutes and try again.",
           "When you finish, sign back in as yourself (az logout, then az login)."
@@ -309,7 +313,7 @@
     "verify": [
       "az role assignment list shows Lab User with Reader (and later your custom role) on rg-az104-lab02.",
       "az role definition list shows your custom role.",
-      "As Lab User, the group delete is refused with an authorization error."
+      "As Lab User (confirmed with az account show), the tag change on the group is refused with an authorization error."
     ],
     "brk": [
       {
@@ -323,8 +327,8 @@
         "fix": "Remove every assignment of the role (az role assignment delete -h), then delete the role. Delete unused custom roles if you hit the limit."
       },
       {
-        "sym": "Lab User is not denied: the delete you expected to fail goes through.",
-        "cause": "RBAC is additive. A broader role elsewhere (for example Contributor at subscription scope) cancels the denial; a deny assignment would be checked first.",
+        "sym": "Lab User is not denied: the tag change you expected to fail goes through.",
+        "cause": "You may still be signed in as yourself (check az account show). Otherwise RBAC is additive. A broader role elsewhere (for example Contributor at subscription scope) cancels the denial; a deny assignment would be checked first.",
         "fix": "Run az role assignment list --assignee \"<lab-user-sign-in-name>\" --all -o table, remove the broader assignment, and test again."
       },
       {

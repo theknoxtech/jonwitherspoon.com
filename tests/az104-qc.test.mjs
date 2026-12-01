@@ -122,6 +122,13 @@ test('QC az104 round 2: no lab command opens 22 or 3389 from Any, Internet or *'
     assert.doesNotMatch(prose, /--source-address-prefixes? (\*|Internet|Any)[^"]*--destination-port-ranges? (22|3389)/);
 });
 
+test('QC az104 SEC-013: no step outside clean-up contains az group delete', () => {
+    for (const lab of labsData) {
+        const { cleanup, ...rest } = lab;
+        assert.doesNotMatch(JSON.stringify(rest), /az group delete/, `lab ${lab.id} has az group delete outside clean-up`);
+    }
+});
+
 /** Positions of the Lab 12 clean-up steps in the order they are written. */
 const CLEANUP_MARKERS = [
     'Stop protection and delete the backup data',
