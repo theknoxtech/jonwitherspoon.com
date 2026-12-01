@@ -1,6 +1,6 @@
 # Security findings logged for later
 
-These findings do not block a merge under this project's exposure class (Public: Critical, High and Medium block). Jon reviews this file when convenient and decides per issue. Nothing here is fixed during a run unless Jon asks. Status for every entry: Logged for later. Sources: [run 1](reviews/2026-11-18-plan-personal-site-run-1.md), [run 2](reviews/2026-11-30-plan-az-104-study-run-1.md) (the AZ-104 branch; its file is run 1 of that branch).
+These findings do not block a merge under this project's exposure class (Public: Critical, High and Medium block). Jon reviews this file when convenient and decides per issue. Nothing here is fixed during a run unless Jon asks. Status for every entry: Logged for later. Sources: [run 1](reviews/2026-11-18-plan-personal-site-run-1.md), [az-104 run 1](reviews/2026-11-30-plan-az-104-study-run-1.md) and [az-104 run 2](reviews/2026-11-30-plan-az-104-study-run-2.md) (the AZ-104 branch).
 
 ## Critical
 
@@ -31,7 +31,7 @@ None.
 - **SEC-009** (2026-11-18). Where: HSTS `includeSubDomains`; setup guide section 4a. Flagged for possible future subdomain breakage and a dangling-CNAME takeover risk if the dev Static Web App is deleted. Suggested fix: add a guide note.
 - **SEC-010** (2026-11-18). Where: workflow and Dependabot config. Flagged as CI hardening: no checks on PRs to `dev`, `cancel-in-progress` on production, repo-level secrets, no fork-approval advice. Suggested fix: see run file section 3.
 - **SEC-011** (2026-11-18). Where: `src/data/site.json`. Flagged because a client name and fleet size appear on a public page. Normal resume content; Jon decides.
-- **SEC-013** (2026-11-30). Where: `docs/study/az-104/labs.json:301-303` (Lab 2). Flagged because a copy-pasteable `az group delete` step is meant to fail for a Reader-only user but would delete the lab group (after a y/n prompt) if the learner is still signed in as Owner. Blast radius is the lab's own resource group. No CVE (lab safety). Suggested fix: use a harmless denied action, or add the warning inside the same step.
 - **SEC-014** (2026-11-30). Where: `docs/study/az-104/requirements.txt`. Flagged because `python-docx==1.2.0` is pinned but its dependencies and hashes are not. Dev-time only, gitignored venv, not shipped. No CVE. Suggested fix: constraints or hashed requirements.
 - **SEC-015** (2026-11-30). Where: `exam_apps/az-104/source/app.html:3-4` and the `/exam_apps*` CSP. Flagged because loading Google Fonts sends visitor IPs to a third party; the CSP allows it and MD-102 does the same. No CVE (privacy). Suggested fix: self-host the fonts. Owner decides.
 - **SEC-016** (2026-11-30). Where: `docs/pipeline/2026-11-25-az-104-study/build/backend-dev-D5-2.md:17` and `recon/01-az104-outline-resources.md:26`. Flagged because a local path reveals the Windows account name (see SEC-002) and one recon note shows an http:// link. Not deployed. No CVE. Suggested fix: placeholders and the https link.
+- **SEC-017** (2026-12-01). Where: `docs/study/az-104/labs.json:306` (Lab 2). Flagged because the research lists `az tag update` as not verified but the lab shows the command with no caveat. Safety unaffected (worst case one tag on the lab group). No CVE (accuracy). Suggested fix: add a note "not verified, check `az tag update -h`" as in Lab 6.
