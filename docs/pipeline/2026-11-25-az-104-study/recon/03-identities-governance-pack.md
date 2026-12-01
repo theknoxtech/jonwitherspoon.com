@@ -87,7 +87,7 @@ Cost
 Moving resources
 - Move needs `moveResources/action` on source RG and `resourceGroups/write` on destination RG. Resource ID changes, region does not. Move locks both RGs for up to 4 hours (resources keep running). | ARM move-resource-group-and-subscription
 - Max 800 resources per move; subscription change must stay in the same tenant; an RG itself cannot move to another subscription. ReadOnly lock blocks the move. Role assignments are orphaned; tags and policies do not transfer. | same
-- Errors: `MissingMoveDependentResources`, `RequestDisallowedByPolicy`, `MoveCannotProceedWithResourcesNotInSucceededState`, `ResourceMoveProviderValidationFailed`. | same
+- Errors: `MissingMoveDependentResources`, `RequestDisallowedByPolicy`, `MoveCannotProceedWith ResourcesNotInSucceededState`, `ResourceMoveProviderValidationFailed`. | same
 
 Recent changes: legacy MFA/SSPR methods policy ended 2025-09-30; Azure AD B2C closed to new customers 2025-05-01; B2B guest redirect rollout done end 2025; portal path now "Entra ID > ..."; Policy assignment page documents Enroll enforcement mode, resource selectors, overrides.
 
