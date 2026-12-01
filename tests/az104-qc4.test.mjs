@@ -142,3 +142,7 @@ test('QC4 build: wrong-length notes, a number note, a non-array and an empty-str
     // all-empty-string notes of full length are strings, so allowed by the rule; the page then shows no why span
     assert.ok(buildWith("['', '', '']").html);
 });
+
+test('the app links back to the Labs page and the site home', () => {
+    assert.match(html, /<nav class="crumbs"[^>]*>\s*<a href="\/labs\/">[^<]*All labs<\/a>\s*<a href="\/">jonwitherspoon\.com<\/a>\s*<\/nav>/);
+});

@@ -50,6 +50,7 @@ p{margin:0}
 a{color:var(--accent)}
 .mono{font-family:var(--mono)}
 .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px 20px;margin-bottom:14px;font-size:13.5px}
 .top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
 .top p{color:var(--muted);max-width:56ch;margin-top:4px}
 .count{font-family:var(--mono);font-size:12.5px;color:var(--muted);text-align:right}
@@ -180,6 +181,7 @@ details.lab .lt{min-width:0}
 </style>
 
 <div class="wrap">
+  <nav class="crumbs" aria-label="Site"><a href="/labs/">&larr; All labs</a><a href="/">jonwitherspoon.com</a></nav>
   <header class="top">
     <div>
       <div class="eyebrow">Exam AZ-104 · outline of April 17, 2026</div>
