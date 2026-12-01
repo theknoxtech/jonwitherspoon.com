@@ -13,7 +13,7 @@ Re-read at the start of every stage; update at the end of every stage.
 | Mockup review (visual work only) | Skipped: see Decided for Jon |
 | Plan | `docs/plans/done-with-open-items/2026-11-25-az-104-study.md` |
 | Branch | `plan/az-104-study` (cut from `origin/dev`; there is no local `dev`) |
-| Base commit | 8a2700decf9c10fb8f235b3140bfe071f1e18d23 |
+| Base commit | 8a2700decf9c10fb (first 16 characters) |
 | Work split | Front-end: app.html, site.json, tests/site.test.mjs. Back-end A: h.js, store.js, build.mjs, tests, .gitignore, CLAUDE.md. B: docs/study/az-104/*. C: d1.js to d5.js |
 | QC failed rounds | 1 of 3 (round 3 failed; fix verified in round 4, pass) |
 | Security review | Run 1 and run 2 done: PASS, 0 blocking; SEC-013 closed in run 2; SEC-012, 014 to 017 logged for later |
