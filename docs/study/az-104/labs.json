@@ -846,7 +846,7 @@
             "cmd": "sudo mount -t cifs //<storage-account-name>.file.core.windows.net/<share-name> <mountpoint> -o credentials=<credentials-file>"
           },
           {
-            "portal": "Portal: Virtual machines > vm-lab05 > Operations > Run command > RunShellScript > type the script sudo apt update && sudo apt install -y cifs-utils, and in a second run the mount line from the CLI step > Run. Output shows only the last 4,096 bytes and takes at least about 20 seconds. It needs outbound 443 from the VM (see the subnet outbound step) and a role such as Virtual Machine Contributor; Reader cannot run it."
+            "portal": "Portal: Virtual machines > vm-lab05 > Operations > Run command > RunShellScript > type the script sudo apt update && sudo apt install cifs-utils (Run Command cannot answer a prompt; if apt waits to continue, add -y, which Recon does not mention), and in a second run the mount line from the CLI step > Run. Output shows only the last 4,096 bytes and takes at least about 20 seconds. It needs outbound 443 from the VM (see the subnet outbound step) and a role such as Virtual Machine Contributor; Reader cannot run it."
           },
           {
             "portal": "Portal: For the credentials file the user name is the storage account name and the password is the account key (Storage account > Security + networking > Access keys > Show keys); keep the file root-only (chmod 600). Whether the portal has an SMB Connect blade that prints a mount script is not confirmed, check the current portal; the manual route here is the documented one. Test port 445 first: nc -zvw3 <account>.file.core.windows.net 445."
@@ -1210,7 +1210,7 @@
             "portal": "Portal: Subnet outbound access runs the opposite way to the CLI flag. Virtual networks > vnet07 > Subnets > select snet-vmss > Default outbound access > Save. The intent: the subnet must be able to reach the internet outbound, so do not make it a private subnet and leave Default outbound access enabled. The exact label and value that enable outbound are unconfirmed, check the current portal. A VM that already exists must be stopped (deallocated) after a change."
           },
           {
-            "portal": "Portal: Virtual Machine Scale Sets > Create. Basics: resource group rg-az104-lab07, name ss07, Region East US 2, Orchestration Flexible, Security type Standard (Learn picks Trusted launch). Scaling: Manual, Instance count 2. Image Ubuntu Server 22.04 LTS, Size Standard_B2s, SSH public key, username azureuser, Generate new key pair. The size, image and scaling labels are not confirmed on Learn, check the current portal."
+            "portal": "Portal: Virtual Machine Scale Sets > Create. Basics: resource group rg-az104-lab07, name ss07, Region East US 2, Orchestration Flexible, Security type Standard (Learn picks Trusted launch). Scaling: Manual, Instance count 2. Image Ubuntu Server 22.04 LTS, Size a small size (the CLI step sets none, so check the current portal for the default), SSH public key, username azureuser, Generate new key pair. The size, image and scaling labels are not confirmed on Learn, check the current portal."
           },
           {
             "portal": "Portal: On the Networking tab choose vnet07 and snet-vmss, no public IP per instance and no load balancer. Learn picks Azure load balancer; a None option and the no-public-IP setting are not confirmed, check the current portal. Do not allow inbound 22 or 3389 from Any or the internet. Review + create > Create, then open each new resource > Networking and confirm no such rule."
@@ -1823,7 +1823,7 @@
             "cmd": "az network nic show-effective-route-table -g rg-az104-lab10 -n <nic-name>"
           },
           {
-            "portal": "Portal: Network Watcher > Network diagnostic tools > Next hop. Select the Virtual machine vm-a and its Network interface, Source IP address 10.10.1.4, Destination IP address 10.20.1.4 > Next hop. After the route you should see next hop type None and the route table ID. Before it, Learn's example shows type VirtualNetwork with route table ID System Route, while the lab text says VirtualNetworkPeering; which a peered network shows is not confirmed, check the current portal."
+            "portal": "Portal: Network Watcher > Network diagnostic tools > Next hop. Select the Virtual machine vm-a and its Network interface, Source IP address 10.10.1.4, Destination IP address 10.20.1.4 > Next hop. After the route you should see next hop type None and the route table ID. Before it, the CLI shows VirtualNetworkPeering; the portal Next hop shows VirtualNetwork with route table ID System Route (Learn's example), check the current portal."
           },
           {
             "portal": "Portal: Virtual machines > vm-a > Settings > Networking > select the network interface > Help > Effective routes (the VM must be running). Look for the to-b-drop route to 10.20.0.0/16."
@@ -2026,7 +2026,7 @@
       {
         "sym": "The frontend IP never loads, even though the VMs are running.",
         "cause": "A Standard load balancer is closed to inbound traffic until an NSG allows it, and backend NICs must be in an NSG.",
-        "fix": "Add the Allow-Web rule on port 80 and make sure both NICs are in nsg11.",
+        "fix": "Add the Allow-Web rule on port 80 and make sure both NICs are in nsg11 (portal route: associate nsg11 with snet-web).",
         "portal": "Portal: To cause it, remove the Allow-Web rule from nsg11 > Inbound security rules (the delete control is not confirmed, check the current portal). To fix, add the rule back (Service HTTP, Allow, Priority 200) and check nsg11 > Settings > Subnets shows snet-web, so both VM NICs are covered. The CLI attaches the NSG to each NIC; this portal route associates it with the subnet."
       },
       {
@@ -2309,7 +2309,7 @@
       {
         "sym": "Vault delete fails: Recovery Services vault cannot be deleted as there are backup items in soft deleted state in the vault. The soft deleted items are permanently deleted after 14 days of delete operation. (the text may not match newer vault soft-delete behaviour)",
         "cause": "Deleted backup data is kept in a soft-deleted state and still counts as backup items. It is purged after 14 days by default (14 to 180 if you raised the retention before deleting).",
-        "fix": "Undelete the soft-deleted items, disable soft delete (portal: the vault's Properties > Security Settings), and delete the backup data again; otherwise wait for the 14 days to pass. Deleting the resource group that holds the vault fails while this is outstanding, which is why the vault has its own group and the VM group still deletes. The first 14 days of soft-deleted storage are free.",
+        "fix": "Undelete the soft-deleted items; the portal cannot disable soft delete in public regions, so deleted backup data stays soft-deleted for 14 days and a vault delete may only soft-delete it (check the current portal); otherwise wait for the 14 days to pass. Deleting the resource group that holds the vault fails while this is outstanding, which is why the vault has its own group and the VM group still deletes. The first 14 days of soft-deleted storage are free.",
         "portal": "Portal: To see it, delete the backup data (Backup items > the VM > Stop backup > Delete Backup Data). The item shows soft-deleted with a red icon for 14 days (default; 14 to 180); Undelete returns it to Stop protection with retain data. The first 14 days cost nothing. Learn pages conflict: one says disable soft delete first, another says the portal cannot disable it, and a vault holding only soft-deleted items may itself only be soft-deleted. Check the current portal. Safe plan: wait 14 days or delete the vault."
       },
       {

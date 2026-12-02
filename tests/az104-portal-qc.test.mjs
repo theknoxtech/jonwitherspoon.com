@@ -71,11 +71,53 @@ test('3b2: every portal step is a non-empty string; plan also says brk with both
     }
 });
 
-test('8c: stripping portal steps and brk.portal gives exactly the base file, all 13 labs', () => {
+/**
+ * The only edits to existing (non-portal) text that Jon approved at the prototype review (2026-12-02).
+ * Each names the lab, the break-it item and the field; the old text must still be the base text and the
+ * new text must be exactly what is written here. Everything else is compared strictly.
+ * Lab 10 (next hop wording) is NOT here: it was handled in portal text only.
+ */
+const APPROVED_EDITS = [
+    {
+        why: 'lab 12 break-it 5: the portal cannot disable vault soft delete',
+        lab: 12, brk: 5, field: 'fix',
+        old: 'Undelete the soft-deleted items, disable soft delete (portal: the vault\'s Properties > Security Settings), and delete the backup data again; otherwise wait for the 14 days to pass.',
+        now: 'Undelete the soft-deleted items; the portal cannot disable soft delete in public regions, so deleted backup data stays soft-deleted for 14 days and a vault delete may only soft-delete it (check the current portal); otherwise wait for the 14 days to pass.',
+    },
+    {
+        why: 'lab 11 break-it 1: nsg11 is on the NICs in the CLI and on the subnet in the portal',
+        lab: 11, brk: 1, field: 'fix',
+        old: 'Add the Allow-Web rule on port 80 and make sure both NICs are in nsg11.',
+        now: 'Add the Allow-Web rule on port 80 and make sure both NICs are in nsg11 (portal route: associate nsg11 with snet-web).',
+    },
+];
+
+/** A copy of the new labs with each approved edit put back to its base text, after checking the edit is exact. */
+function revertApprovedEdits(labs) {
+    const copy = JSON.parse(JSON.stringify(labs));
+    for (const edit of APPROVED_EDITS) {
+        const item = copy[edit.lab].brk[edit.brk];
+        assert.ok(base[edit.lab].brk[edit.brk][edit.field].includes(edit.old), `${edit.why}: base text`);
+        assert.ok(item[edit.field].includes(edit.now), `${edit.why}: new text`);
+        item[edit.field] = item[edit.field].replace(edit.now, edit.old);
+    }
+    return copy;
+}
+
+test('8c: stripping portal steps and brk.portal gives exactly the base file, all 13 labs (approved edits aside)', () => {
     assert.equal(next.length, 13);
     assert.equal(base.length, 13);
-    assert.deepEqual(stripPortal(next), stripPortal(base));
-    assert.equal(JSON.stringify(stripPortal(next)), JSON.stringify(stripPortal(base)));
+    const reverted = revertApprovedEdits(next);
+    assert.deepEqual(stripPortal(reverted), stripPortal(base));
+    assert.equal(JSON.stringify(stripPortal(reverted)), JSON.stringify(stripPortal(base)));
+});
+
+test('8c2: exactly the approved edits differ from base, nothing else (lab 10 and cleanup untouched)', () => {
+    const changed = [];
+    next.forEach((lab, l) => (lab.brk || []).forEach((b, i) => {
+        for (const field of ['sym', 'cause', 'fix']) if (b[field] !== base[l].brk[i][field]) changed.push(`${l}.${i}.${field}`);
+    }));
+    assert.deepEqual(changed.sort(), APPROVED_EDITS.map((e) => `${e.lab}.${e.brk}.${e.field}`).sort());
 });
 
 test('8d: base file had no portal content (so the strip of base is the base)', () => {
