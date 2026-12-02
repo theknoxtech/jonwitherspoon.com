@@ -774,14 +774,23 @@
           {
             "cmd": "Get-AzContext"
           },
+          {
+            "portal": "Portal: Search Subscriptions > Subscriptions. Confirm the subscription name and the Subscription ID (select the name to open the Essentials page). If a subscription is missing, select the Settings icon > Directories + subscriptions. The \"Subscription equals all\" filter wording is not confirmed, check the current portal."
+          },
           "Read the name that comes back. Is this your lab subscription?",
           "Create the resource group rg-az104-lab05 in East US 2 (Portal: Resource groups > Create).",
           {
             "cmd": "az group create --name rg-az104-lab05 --location eastus2"
           },
+          {
+            "portal": "Portal: Resource groups > Create. Choose the Subscription, set Resource group name to rg-az104-lab05 and Region to East US 2. Review + create > Create. The notification offers Go to resource group."
+          },
           "Cost check: budgets only notify and are evaluated about every 24 hours, so an alert can arrive about a day late. Turn on auto-shutdown for the VM you create (VM > Operations > Auto-shutdown > On; the default time zone is UTC). CLI, after the VM exists:",
           {
             "cmd": "az vm auto-shutdown --resource-group rg-az104-lab05 --name vm-lab05 --time 18:00"
+          },
+          {
+            "portal": "Portal: Virtual machines > vm-lab05 > Operations > Auto-shutdown. Turn it On, set the time to 18:00 and check the Time zone (the default is UTC). Optionally turn on Send notification before shutdown (an email or webhook URL). Save."
           }
         ]
       },
@@ -794,6 +803,12 @@
           },
           {
             "cmd": "az storage share-rm create -h"
+          },
+          {
+            "portal": "Portal: Storage accounts > + Create. Basics: resource group rg-az104-lab05, Storage account name (unique, lowercase), Region East US 2, Primary service Azure Files, Media tier HDD (standard), File share billing Pay-as-you-go file shares (the recommended Provisioned v2 has no access tier), Redundancy ZRS. Advanced and Data protection: keep the defaults. Review + create > Create."
+          },
+          {
+            "portal": "Portal: Storage account > Data storage > Classic file shares > + Classic file share. Basics: Name (lowercase letters, numbers, single hyphens) and Access tier (default Transaction optimized; Hot and Cool exist). On the Backup tab clear Enable backup (on by default). Review + create > Create. The page was renamed from File shares to Classic file shares."
           }
         ]
       },
@@ -810,6 +825,18 @@
           {
             "cmd": "az vm create -g rg-az104-lab05 -n vm-lab05 --image Ubuntu2204 --size Standard_B2s --vnet-name vnet05 --subnet snet-vm --nsg-rule NONE --public-ip-address \"\" --generate-ssh-keys"
           },
+          {
+            "portal": "Portal: Virtual networks > + Create. Basics: resource group rg-az104-lab05, Name vnet05, Region East US 2. Next twice to IP addresses: set the VNet address space 10.5.0.0/16, then edit the default subnet: name snet-vm, starting address 10.5.1.0, subnet size /24. Review + create > Create. You should see the VNet and subnet ranges listed."
+          },
+          {
+            "portal": "Portal: Subnet outbound access runs the opposite way to the CLI flag. Virtual networks > vnet05 > Subnets > select snet-vm > Default outbound access > Save. The intent: the subnet must be able to reach the internet outbound, so do not make it a private subnet and leave Default outbound access enabled. The exact label and value that enable outbound are unconfirmed, check the current portal. A VM that already exists must be stopped (deallocated) after a change."
+          },
+          {
+            "portal": "Portal: Virtual machines > Create > Azure virtual machine. Basics: resource group rg-az104-lab05, name vm-lab05, Region East US 2, Availability No infrastructure redundancy required, Security type Standard, Image Ubuntu Server 22.04 LTS - Gen2, Size Standard_B2s. Authentication type SSH public key, username azureuser, SSH public key source Generate new key pair, and a Key pair name. Public inbound ports: None (the Learn quickstart opens 22 and 80, do not copy that)."
+          },
+          {
+            "portal": "Portal: On the Networking tab choose virtual network vnet05, subnet snet-vm and Public IP None. For the NIC network security group choose None; that option is unconfirmed (Learn shows Advanced with a new NSG), check the current portal, and never add an allow rule for 22 or 3389. Review + create > Create > Download private key and create resource, and keep the .pem file private."
+          },
           "If a flag is rejected, run az vm create -h. You will reach the VM with Run Command, so no inbound port is opened.",
           "Mounting on Linux needs the cifs-utils package. Install it with the VM's package manager through Run Command, then mount with the documented pattern, using a credentials file that holds the account name and an access key (the key must not be saved in your notes; read it at run time, see az storage account keys list -h):",
           {
@@ -817,6 +844,12 @@
           },
           {
             "cmd": "sudo mount -t cifs //<storage-account-name>.file.core.windows.net/<share-name> <mountpoint> -o credentials=<credentials-file>"
+          },
+          {
+            "portal": "Portal: Virtual machines > vm-lab05 > Operations > Run command > RunShellScript > type the script sudo apt update && sudo apt install -y cifs-utils, and in a second run the mount line from the CLI step > Run. Output shows only the last 4,096 bytes and takes at least about 20 seconds. It needs outbound 443 from the VM (see the subnet outbound step) and a role such as Virtual Machine Contributor; Reader cannot run it."
+          },
+          {
+            "portal": "Portal: For the credentials file the user name is the storage account name and the password is the account key (Storage account > Security + networking > Access keys > Show keys); keep the file root-only (chmod 600). Whether the portal has an SMB Connect blade that prints a mount script is not confirmed, check the current portal; the manual route here is the documented one. Test port 445 first: nc -zvw3 <account>.file.core.windows.net 445."
           },
           "The mount command above runs on the VM (pass it as the --scripts text of a Run Command call). Run Command output is limited to the last 4,096 bytes."
         ]
@@ -831,6 +864,9 @@
           {
             "cmd": "az storage share list --account-name <storage-account-name> --include-snapshots"
           },
+          {
+            "portal": "Portal: Storage account > Data storage > Classic file shares > the share > Operations > Snapshots > + Add snapshot > OK. To browse, Snapshots > select a snapshot > open it. A share holds up to 200 snapshots."
+          },
           "Portal: file share > Operations > Snapshots > Add snapshot. To restore one file: Snapshots > right-click the file > Restore."
         ]
       },
@@ -841,12 +877,18 @@
           {
             "cmd": "az storage account file-service-properties update --resource-group rg-az104-lab05 --account-name <storage-account-name> --enable-delete-retention true --delete-retention-days 7"
           },
+          {
+            "portal": "Portal: Storage account > Data storage > Classic file shares > select Disabled or Enabled next to Soft delete > Enabled for Soft delete for all file shares > File share retention period in days 7 > Save. New accounts have it on already."
+          },
           "Delete the share in the portal (File shares > select the share > Delete), then list deleted shares and restore it:",
           {
             "cmd": "az storage share-rm list --resource-group rg-az104-lab05 --storage-account <storage-account-name> --include-deleted"
           },
           {
             "cmd": "az storage share-rm restore --name <share-name> --deleted-version <version> --resource-group rg-az104-lab05 --storage-account <storage-account-name>"
+          },
+          {
+            "portal": "Portal: Classic file shares > the share > Delete. Then turn on Show deleted shares; the share shows state Deleted. Select it > Undelete; the status returns to Active, with its snapshots. Learn calls the blade File shares in one step and Classic file shares in another; they are the same blade. Soft delete protects the share, not single files (use snapshots)."
           },
           "Portal: Classic file shares > Show deleted shares > Undelete. Avoid the old az storage share list and delete commands for locked groups: they use legacy APIs that bypass resource locks."
         ]
@@ -862,22 +904,26 @@
       {
         "sym": "On Windows: System error 53 has occurred. The network path was not found. (or System error 67 has occurred. The network name cannot be found.) On Linux the mount just fails.",
         "cause": "Outbound port 445 is blocked. To simulate it, add an outbound Deny rule for port 445 on the VM's network security group (run az network nsg rule create -h for the options). Error 67 can also mean a wrong share name.",
-        "fix": "Diagnose from the VM: on Windows Test-NetConnection -ComputerName <storage-account-name>.file.core.windows.net -Port 445 shows TcpTestSucceeded : False; on Linux nc -zvw3 <storage-account-name>.file.core.windows.net 445. Remove the deny rule. Real-world fixes: a VPN or private endpoint, a different ISP, or Storage Explorer or REST over 443."
+        "fix": "Diagnose from the VM: on Windows Test-NetConnection -ComputerName <storage-account-name>.file.core.windows.net -Port 445 shows TcpTestSucceeded : False; on Linux nc -zvw3 <storage-account-name>.file.core.windows.net 445. Remove the deny rule. Real-world fixes: a VPN or private endpoint, a different ISP, or Storage Explorer or REST over 443.",
+        "portal": "Portal: To cause it, first make an NSG apply: Network security groups > Create one in East US 2, then NSG > Settings > Subnets > + Associate > virtual network vnet05, subnet snet-vm > OK (without this the rule does nothing; open no inbound port). Then NSG > Outbound security rules > + Add: Source Any, Destination Any, Service Custom, Destination port ranges 445, Protocol TCP, Action Deny, a Priority and Name > Add. To diagnose, Run Command: nc -zvw3 <storage-account-name>.file.core.windows.net 445 should fail. To fix, delete the rule from Outbound security rules."
       },
       {
         "sym": "System error 5 has occurred. Access is denied. On Linux: Mount error(13): Permission denied. The portal may show No access Error code: 403.",
         "cause": "A wrong or old credential, a firewall, or missing share permission. To try it: az storage account keys renew -g rg-az104-lab05 --account-name <storage-account-name> --key primary, which invalidates the key stored in your credentials file.",
-        "fix": "Read the new key at run time, update the credentials file, and mount again. Check the account firewall and share permissions too."
+        "fix": "Read the new key at run time, update the credentials file, and mount again. Check the account firewall and share permissions too.",
+        "portal": "Portal: To cause it, Storage account > Security + networking > Access keys > Show keys > Regenerate beside key1 (the key your credentials file holds). Rotate one key at a time. To fix, copy the new key from Access keys, update the credentials file, and mount again. Also check the account networking and the share permissions; the blade wording for an existing account is not confirmed, check the current portal."
       },
       {
         "sym": "On Linux: mount error(115).",
         "cause": "The client does not support SMB 3.x encryption.",
-        "fix": "Use a newer client OS or image."
+        "fix": "Use a newer client OS or image.",
+        "portal": "No portal route: use a newer client OS or image; this is a client SMB encryption support problem, not a portal setting."
       },
       {
         "sym": "A restored share does not appear, or deleting a share with snapshots fails.",
         "cause": "Soft delete is off or past retention, or the share still has snapshots (a share with snapshots needs them removed with it).",
-        "fix": "Check the retention setting, use --include-deleted to find the version, and delete with snapshots included when you really mean it."
+        "fix": "Check the retention setting, use --include-deleted to find the version, and delete with snapshots included when you really mean it.",
+        "portal": "Portal: Storage account > Data storage > Classic file shares and check Soft delete is Enabled with a retention period, then turn on Show deleted shares to find the deleted share > Undelete. Snapshots: Snapshots on the share. What the portal asks when deleting a share that has snapshots is not described, check the current portal."
       }
     ],
     "cleanup": [
@@ -920,10 +966,16 @@
           {
             "cmd": "Get-AzContext"
           },
+          {
+            "portal": "Portal: Search Subscriptions > Subscriptions. Confirm the subscription name and the Subscription ID (select the name to open the Essentials page). If a subscription is missing, select the Settings icon > Directories + subscriptions. The \"Subscription equals all\" filter wording is not confirmed, check the current portal."
+          },
           "Read the name that comes back. Is this your lab subscription?",
           "Create the resource group rg-az104-lab06 in East US 2 (Portal: Resource groups > Create).",
           {
             "cmd": "az group create --name rg-az104-lab06 --location eastus2"
+          },
+          {
+            "portal": "Portal: Resource groups > Create. Choose the Subscription, set Resource group name to rg-az104-lab06 and Region to East US 2. Review + create > Create. The notification offers Go to resource group."
           },
           "Cost check: budgets only notify and are evaluated about every 24 hours, so an alert can arrive about a day late. Turn on auto-shutdown for the VM (shown below), because it is the real guard."
         ]
@@ -938,9 +990,15 @@
           {
             "cmd": "az feature show --namespace Microsoft.Compute --name EncryptionAtHost"
           },
+          {
+            "portal": "Portal: Subscriptions > your subscription > Settings > Preview features, search EncryptionAtHost, select it > Register > OK. The State becomes Registered (Pending means it needs approval). The portal lists a preview feature only if its service opts in, so it may not appear; check the current portal. The CLI is the documented route."
+          },
           "Check that the size you want supports it (look for Standard_B2s in the output):",
           {
             "cmd": "az vm list-skus --location eastus2 --all --resource-type virtualMachines --query \"[?capabilities[?name=='EncryptionAtHostSupported' && value=='True']].name\" -o tsv"
+          },
+          {
+            "portal": "Portal: On the VM create page the size picker (See all sizes) shows what is offered; whether it filters by encryption-at-host support, and whether Standard_B2s supports it, is not confirmed. Learn points to the CLI or PowerShell to list supported sizes, so check the current portal."
           }
         ]
       },
@@ -957,9 +1015,27 @@
           {
             "cmd": "az vm create -g rg-az104-lab06 -n vm-lab06 --image Ubuntu2204 --size Standard_B2s --vnet-name vnet06 --subnet snet-vm --nsg-rule NONE --public-ip-address \"\" --generate-ssh-keys --encryption-at-host"
           },
+          {
+            "portal": "Portal: Virtual networks > + Create. Basics: resource group rg-az104-lab06, Name vnet06, Region East US 2. Next twice to IP addresses: set the VNet address space 10.6.0.0/16, then edit the default subnet: name snet-vm, starting address 10.6.1.0, subnet size /24. Review + create > Create. You should see the VNet and subnet ranges listed."
+          },
+          {
+            "portal": "Portal: Subnet outbound access runs the opposite way to the CLI flag. Virtual networks > vnet06 > Subnets > select snet-vm > Default outbound access > Save. The intent: the subnet must be able to reach the internet outbound, so do not make it a private subnet and leave Default outbound access enabled. The exact label and value that enable outbound are unconfirmed, check the current portal. A VM that already exists must be stopped (deallocated) after a change."
+          },
+          {
+            "portal": "Portal: Virtual machines > Create > Azure virtual machine. Basics: resource group rg-az104-lab06, name vm-lab06, Region East US 2, Availability No infrastructure redundancy required, Security type Standard, Image Ubuntu Server 22.04 LTS - Gen2, Size Standard_B2s. Authentication type SSH public key, username azureuser, SSH public key source Generate new key pair, and a Key pair name. Public inbound ports: None (the Learn quickstart opens 22 and 80, do not copy that)."
+          },
+          {
+            "portal": "Portal: On the Networking tab choose virtual network vnet06, subnet snet-vm and Public IP None. For the NIC network security group choose None; that option is unconfirmed (Learn shows Advanced with a new NSG), check the current portal, and never add an allow rule for 22 or 3389. On the Disks tab turn on Encryption at host (the feature must show Registered first). Review + create > Create > Download private key and create resource, and keep the .pem file private."
+          },
+          {
+            "portal": "Portal: To check afterwards, open the VM > Disks > Additional settings and read Encryption at host. Whether the Overview JSON view shows it is not confirmed, check the current portal."
+          },
           "If a flag is rejected, run az vm create -h. Turn on auto-shutdown (Portal: VM > Operations > Auto-shutdown > On > time > Save; the default time zone is UTC):",
           {
             "cmd": "az vm auto-shutdown -g rg-az104-lab06 -n vm-lab06 --time 18:00"
+          },
+          {
+            "portal": "Portal: Virtual machines > vm-lab06 > Operations > Auto-shutdown. Turn it On, set the time to 18:00 and check the Time zone (the default is UTC). Optionally turn on Send notification before shutdown (an email or webhook URL). Save. If it reports the Microsoft.DevTestLab provider is not registered, register it in Subscriptions > your subscription > Settings > Resource providers > Microsoft.DevTestLab > Register. The link between this lab and that provider is not confirmed, check the current portal."
           },
           "If it says the Microsoft.DevTestLab provider is not registered, register it and run it again."
         ]
@@ -974,10 +1050,19 @@
           {
             "cmd": "az bicep decompile --file main.json"
           },
+          {
+            "portal": "Portal: Resource groups > rg-az104-lab06, tick the resources (or the box left of Name) and select Export template in the top menu, or use Export template in the left menu for the whole group. Select ARM Template; the JSON can be downloaded and deployed. Include parameters is ticked by default. Exported templates need cleanup and password parameters may be missing."
+          },
+          {
+            "portal": "No portal route: az bicep decompile. The portal route is Export template, which Learn shows only as an ARM Template download; converting it to Bicep is CLI only."
+          },
           "Open main.bicep and find the securityProfile block with encryptionAtHost. Decompiling is best effort and may fail or change syntax. Periods in parameter names become underscores in Bicep.",
           "To deploy a template into a new group, read the help and fill in your own names:",
           {
             "cmd": "az deployment group create -h"
+          },
+          {
+            "portal": "Portal: Create a resource > search template > Template deployment > Create > Build your own template in the editor > paste or edit the JSON > Save > choose the Subscription, a new Resource group and the parameters > Purchase (Learn names that final button). The Automation menu group and a Load file option are not confirmed, check the current portal."
           }
         ]
       },
@@ -987,7 +1072,13 @@
           "Bastion is a managed way to open a remote session in the browser without a public IP. Portal: the VM > Connect > Bastion > choose the authentication type that matches the SSH key az generated > Connect. It deploys on first connect in seconds and stays deployed.",
           "The VM must allow port 22 inbound for Bastion Developer, but the documentation does not name the source it connects from, so do not open 22 to Internet. If the connection fails, open the VM's Networking blade and check the effective rules. Do not fix it by opening port 22 to Any, Internet or *. Use Run Command instead, which needs no inbound port:",
           {
+            "portal": "Portal: Virtual machines > vm-lab06 > Connect > Connect via Bastion. Authentication Type SSH Private Key from Local File, Username azureuser, choose the .pem file > Connect. Bastion Developer is free, fixed to SSH port 22, one VM at a time. Port 22 must be reachable only inside the VNet; the VM has no public IP and no NSG, so do not add an inbound rule from the internet, Any or *."
+          },
+          {
             "cmd": "az vm run-command invoke -g rg-az104-lab06 -n vm-lab06 --command-id RunShellScript --scripts \"hostname && uptime\""
+          },
+          {
+            "portal": "Portal: Virtual machines > vm-lab06 > Operations > Run command > RunShellScript > type the script hostname && uptime > Run. Output shows only the last 4,096 bytes and takes at least about 20 seconds. It needs outbound 443 from the VM (see the subnet outbound step) and a role such as Virtual Machine Contributor; Reader cannot run it."
           },
           "Resize: list the sizes reachable now, deallocate, resize, start. A running resize restarts the VM.",
           {
@@ -1001,6 +1092,9 @@
           },
           {
             "cmd": "az vm start -g rg-az104-lab06 -n vm-lab06"
+          },
+          {
+            "portal": "Portal: Virtual machines > vm-lab06 > Overview > Stop (this deallocates). Then Availability + scale > Size > pick a compatible size > Resize. Then Overview > Start. A running resize restarts the VM, and deallocating releases dynamic IPs. A failed resize can still show the requested size while the VM runs the old one."
           }
         ]
       }
@@ -1015,22 +1109,26 @@
       {
         "sym": "The deployment fails: Code=OperationNotAllowed Message=Operation results in exceeding quota limits of Core. Maximum allowed: 4, Current in use: 4, Additional requested: 2. (your numbers will differ)",
         "cause": "You asked for more vCPUs than the regional limit. Per-resource-group counts give ResourceQuotaExceeded.",
-        "fix": "Diagnose: az vm list-usage --location eastus2 -o table (look at Total Regional vCPUs and the Standard BS Family row), or Get-AzVMUsage -Location eastus2. Fix: a smaller size, another region, or Subscription > Usage + quotas > Request increase."
+        "fix": "Diagnose: az vm list-usage --location eastus2 -o table (look at Total Regional vCPUs and the Standard BS Family row), or Get-AzVMUsage -Location eastus2. Fix: a smaller size, another region, or Subscription > Usage + quotas > Request increase.",
+        "portal": "Portal: Diagnose: Subscriptions > your subscription > Usage + quotas (or Quotas > My quotas), read Total Regional vCPUs and the Standard B Family row; the exact family label and East US 2 filter are not confirmed, check the current portal. Fix: pick a smaller size, another region, or request an increase from the quota page (the button name is not confirmed, check the current portal). Quota counts deallocated cores."
       },
       {
         "sym": "The Bicep deployment shows Code=InvalidTemplateDeployment ... The requested size for resource ... is currently not available in location ... Please try another size or deploy to a different location or zones. With az vm create it is SkuNotAvailable.",
         "cause": "That size is not offered to your subscription in that region or zone.",
-        "fix": "Diagnose: az vm list-skus --location eastus2 --size Standard_D --all -o table and look for NotAvailableForSubscription under Restrictions (or Get-AzComputeResourceSku). Fix: change the size, region or zone, or file a SKU access request."
+        "fix": "Diagnose: az vm list-skus --location eastus2 --size Standard_D --all -o table and look for NotAvailableForSubscription under Restrictions (or Get-AzComputeResourceSku). Fix: change the size, region or zone, or file a SKU access request.",
+        "portal": "Portal: Diagnose: on the VM create page open See all sizes and look for sizes marked unavailable; the reason text is not confirmed, check the current portal. Fix: change the size, region or zone. Where to file a SKU access request in the portal is not confirmed, check the current portal."
       },
       {
         "sym": "Creating the VM with --encryption-at-host fails. The exact message is not verified, so read yours.",
         "cause": "The EncryptionAtHost feature is not registered yet, the size does not support it, or the VM had Azure Disk Encryption.",
-        "fix": "Run az feature show --namespace Microsoft.Compute --name EncryptionAtHost until it reports Registered (a few minutes), check the size with az vm list-skus, and use a VM that never had Azure Disk Encryption."
+        "fix": "Run az feature show --namespace Microsoft.Compute --name EncryptionAtHost until it reports Registered (a few minutes), check the size with az vm list-skus, and use a VM that never had Azure Disk Encryption.",
+        "portal": "Portal: Diagnose: Subscriptions > your subscription > Settings > Preview features, find EncryptionAtHost and read its State; the portal may not list it, check the current portal, the CLI is the documented route. Check the size on the VM create page and use a VM that never had Azure Disk Encryption. Fix: wait for Registered, then recreate the VM with Disks > Encryption at host on."
       },
       {
         "sym": "Bastion Developer does not appear, or cannot reach a second VM.",
         "cause": "It is offered only in some regions (not East US) and reaches the same VNet only, one VM at a time.",
-        "fix": "Use East US 2, and use Run Command for other VMs."
+        "fix": "Use East US 2, and use Run Command for other VMs.",
+        "portal": "Portal: Bastion Developer works in East US 2 and reaches one VM at a time in the same VNet (no VNet peering). To fix, create the VM in East US 2 and connect with VM > Connect > Connect via Bastion; for other VMs use VM > Operations > Run command > RunShellScript. Port 22 stays reachable inside the VNet only, never from the internet."
       }
     ],
     "cleanup": [
@@ -1072,14 +1170,23 @@
           {
             "cmd": "Get-AzContext"
           },
+          {
+            "portal": "Portal: Search Subscriptions > Subscriptions. Confirm the subscription name and the Subscription ID (select the name to open the Essentials page). If a subscription is missing, select the Settings icon > Directories + subscriptions. The \"Subscription equals all\" filter wording is not confirmed, check the current portal."
+          },
           "Read the name that comes back. Is this your lab subscription?",
           "Create the resource group rg-az104-lab07 in East US 2 (Portal: Resource groups > Create).",
           {
             "cmd": "az group create --name rg-az104-lab07 --location eastus2"
           },
+          {
+            "portal": "Portal: Resource groups > Create. Choose the Subscription, set Resource group name to rg-az104-lab07 and Region to East US 2. Review + create > Create. The notification offers Go to resource group."
+          },
           "Cost check: budgets only notify and are evaluated about every 24 hours, so an alert can arrive about a day late. Check quota, then keep the maximum instance count low.",
           {
             "cmd": "az vm list-usage --location eastus2 -o table"
+          },
+          {
+            "portal": "Portal: Subscriptions > your subscription > Usage + quotas (or search Quotas > My quotas). Read Total Regional vCPUs, the Standard B Family and the VM count for East US 2; the exact family label and the East US 2 filter are not confirmed, check the current portal. Quota counts deallocated cores too."
           }
         ]
       },
@@ -1096,9 +1203,24 @@
           {
             "cmd": "az vmss create -g rg-az104-lab07 -n ss07 --image Ubuntu2204 --orchestration-mode Flexible --instance-count 2 --admin-username azureuser --generate-ssh-keys --vnet-name vnet07 --subnet snet-vmss --lb \"\" --public-ip-address \"\""
           },
+          {
+            "portal": "Portal: Virtual networks > + Create. Basics: resource group rg-az104-lab07, Name vnet07, Region East US 2. Next twice to IP addresses: set the VNet address space 10.7.0.0/16, then edit the default subnet: name snet-vmss, starting address 10.7.1.0, subnet size /24. Review + create > Create. You should see the VNet and subnet ranges listed."
+          },
+          {
+            "portal": "Portal: Subnet outbound access runs the opposite way to the CLI flag. Virtual networks > vnet07 > Subnets > select snet-vmss > Default outbound access > Save. The intent: the subnet must be able to reach the internet outbound, so do not make it a private subnet and leave Default outbound access enabled. The exact label and value that enable outbound are unconfirmed, check the current portal. A VM that already exists must be stopped (deallocated) after a change."
+          },
+          {
+            "portal": "Portal: Virtual Machine Scale Sets > Create. Basics: resource group rg-az104-lab07, name ss07, Region East US 2, Orchestration Flexible, Security type Standard (Learn picks Trusted launch). Scaling: Manual, Instance count 2. Image Ubuntu Server 22.04 LTS, Size Standard_B2s, SSH public key, username azureuser, Generate new key pair. The size, image and scaling labels are not confirmed on Learn, check the current portal."
+          },
+          {
+            "portal": "Portal: On the Networking tab choose vnet07 and snet-vmss, no public IP per instance and no load balancer. Learn picks Azure load balancer; a None option and the no-public-IP setting are not confirmed, check the current portal. Do not allow inbound 22 or 3389 from Any or the internet. Review + create > Create, then open each new resource > Networking and confirm no such rule."
+          },
           "By default az vmss create makes a Standard load balancer and a public IP. The empty --lb and --public-ip-address values mean none, so nothing is opened to the internet (in PowerShell write '\"\"' for an empty value). If a flag is rejected, run az vmss create -h. Then open every new resource in the group (Overview, Networking) and confirm no rule allows inbound 22 or 3389 from Any, Internet or *.",
           {
             "cmd": "az vmss list-instances -g rg-az104-lab07 -n ss07 -o table"
+          },
+          {
+            "portal": "Portal: Virtual Machine Scale Sets > ss07 > Instances. The list shows each VM and its status (Creating or Deleting while the set changes)."
           }
         ]
       },
@@ -1115,9 +1237,15 @@
           {
             "cmd": "az monitor autoscale rule create -g rg-az104-lab07 --autoscale-name autoscale --condition \"Percentage CPU < 30 avg 5m\" --scale in 1"
           },
+          {
+            "portal": "Portal: Scale set ss07 > Scaling > Custom autoscale. Instance limits: Minimum 2, Maximum 4, Default 2. Add a rule: Time Aggregation Average, Metric Name Percentage CPU, Operator Greater than, Threshold 70, Duration 5 minutes, Operation Increase count by 3 > Add. Add a second rule: Less than 30, Decrease count by 1 > Add. Save. Learn uses different example values; use these. Cool down: leave the default or check the current portal."
+          },
           "Manual scaling changes the capacity directly:",
           {
             "cmd": "az vmss scale -g rg-az104-lab07 -n ss07 --new-capacity 3"
+          },
+          {
+            "portal": "Portal: Scale set ss07 > Scaling > Manual scale > Instance count 3 > Save. Switching to Manual removes the autoscale rules, so do this knowing you must set Custom autoscale again."
           }
         ]
       },
@@ -1128,12 +1256,21 @@
           {
             "cmd": "az vm run-command invoke -g rg-az104-lab07 -n <instance-vm-name> --command-id RunShellScript --scripts \"hostname && uptime\""
           },
+          {
+            "portal": "Portal: Run Command on an instance: the path Scale set > Instances > the instance > Run command is not confirmed, check the current portal. The confirmed route is the instance as a VM: Virtual machines > the instance > Operations > Run command > RunShellScript > type hostname && uptime > Run. Output shows the last 4,096 bytes and needs outbound 443."
+          },
           "Load test: run three yes processes for about a minute. The processes may keep running after the call returns, which is fine because you delete the group at the end. Allow about 5 minutes for a scale-out.",
           {
             "cmd": "az vm run-command invoke -g rg-az104-lab07 -n <instance-vm-name> --command-id RunShellScript --scripts \"yes > /dev/null & yes > /dev/null & yes > /dev/null & sleep 60\""
           },
           {
             "cmd": "az vmss list-instances -g rg-az104-lab07 -n ss07 -o table"
+          },
+          {
+            "portal": "Portal: Run the load test the same way: the instance VM > Operations > Run command > RunShellScript > paste the three yes commands and sleep 60 from the CLI step > Run. The command runs as root."
+          },
+          {
+            "portal": "Portal: After about 5 minutes open Scale set > Instances to see new instances (Creating), and Scaling > Run history to see the graph and the events that triggered the rules."
           },
           "Scale-in removes the highest instance IDs first and balances across zones or availability sets."
         ]
@@ -1148,17 +1285,20 @@
       {
         "sym": "Run Command says: The entity was not found in this Azure location.",
         "cause": "An invalid command id. To try it: use a made-up id instead of RunShellScript.",
-        "fix": "Use RunShellScript (or ifconfig) for Linux."
+        "fix": "Use RunShellScript (or ifconfig) for Linux.",
+        "portal": "No portal route: the portal Run command blade offers RunShellScript (or ifconfig) from a list, so there is no command id to mistype there; check the current portal."
       },
       {
         "sym": "Run Command finishes but shows no output.",
         "cause": "The VM is deallocated or has no working agent, or outbound port 443 is blocked so the result cannot be returned.",
-        "fix": "Start the VM, check the agent, and allow outbound 443 to the AzureCloud service tag."
+        "fix": "Start the VM, check the agent, and allow outbound 443 to the AzureCloud service tag.",
+        "portal": "Portal: Diagnose: VM > Overview and read Status (start it if it is deallocated; the agent status location is not confirmed, check the current portal). Check outbound 443: VM > Networking and read the outbound port rules and the effective rules. Fix: Start the VM and allow outbound 443 to the AzureCloud service tag. Run command needs 443 to return output."
       },
       {
         "sym": "Autoscale never reaches its maximum, or the deployment says: Code=OperationNotAllowed Message=Operation results in exceeding quota limits of Core. (numbers will differ)",
         "cause": "The regional vCPU quota was reached, so no more instances can be added.",
-        "fix": "Diagnose: az vm list-usage --location eastus2 -o table. Fix: lower the maximum, use a smaller size, or request a quota increase."
+        "fix": "Diagnose: az vm list-usage --location eastus2 -o table. Fix: lower the maximum, use a smaller size, or request a quota increase.",
+        "portal": "Portal: Diagnose: Subscriptions > your subscription > Usage + quotas (or Quotas > My quotas) and read Total Regional vCPUs. Fix: Scale set ss07 > Scaling > Custom autoscale > lower Maximum > Save, or choose a smaller size. The quota increase button is not confirmed, check the current portal."
       }
     ],
     "cleanup": [
@@ -1199,10 +1339,16 @@
           {
             "cmd": "Get-AzContext"
           },
+          {
+            "portal": "Portal: Search Subscriptions > Subscriptions. Confirm the subscription name and the Subscription ID (select the name to open the Essentials page). If a subscription is missing, select the Settings icon > Directories + subscriptions. The \"Subscription equals all\" filter wording is not confirmed, check the current portal."
+          },
           "Read the name that comes back. Is this your lab subscription?",
           "Create the resource group rg-az104-lab08 in East US 2 (Portal: Resource groups > Create).",
           {
             "cmd": "az group create --name rg-az104-lab08 --location eastus2"
+          },
+          {
+            "portal": "Portal: Resource groups > Create. Choose the Subscription, set Resource group name to rg-az104-lab08 and Region to East US 2. Review + create > Create. The notification offers Go to resource group."
           },
           "Cost check: budgets only notify and are evaluated about every 24 hours, so an alert can arrive about a day late. This lab has no VM, so there is no auto-shutdown to set. Delete the group the same day."
         ]
@@ -1217,12 +1363,21 @@
           {
             "cmd": "az webapp create -h"
           },
+          {
+            "portal": "Portal: Create a Web App (the Create a resource path is not spelled out, check the current portal). Basics: resource group rg-az104-lab08, a globally unique name, Publish Code, pick a Runtime stack, Operating System Linux, Region East US 2. Pricing plans > Create new (name it) > Pricing plan Standard S1 (slots need Standard or above; that exact choice is not confirmed, check the current portal). Review + create > Create > Go to resource."
+          },
           "Add a slot and swap it:",
           {
             "cmd": "az webapp deployment slot create --name <app-name> --resource-group rg-az104-lab08 --slot staging"
           },
           {
             "cmd": "az webapp deployment slot swap --resource-group rg-az104-lab08 --name <app-name> --slot staging --target-slot production"
+          },
+          {
+            "portal": "Portal: Web app > Deployment > Deployment slots > Add (if the plan is not Standard or above, use Upgrade on the Scale tab first). In Add Slot name it staging, choose whether to clone settings (settings only, not content) > Add > Close. The new slot shows Traffic % 0 and its own hostname."
+          },
+          {
+            "portal": "Portal: On Deployment slots select Swap. Pick Source staging and Target production, read the Source slot changes and Target slot changes tabs > Start Swap (the button is Start Swap). For a preview, tick Perform swap with preview > Start Swap, then choose Complete Swap or Cancel Swap in Swap action and press the matching button > Close."
           },
           "To swap with preview, add --action preview, then finish with --action swap or --action reset. Portal: app > Deployment > Deployment slots > Add > Swap. Mark connection strings as Deployment slot setting so they stay with the slot."
         ]
@@ -1233,6 +1388,12 @@
           "Container Instances runs a container with no server to manage; it cannot scale a group (create more groups instead). Portal: Create a resource > Container Instances, using a public sample image. CLI, read the help:",
           {
             "cmd": "az container create -h"
+          },
+          {
+            "portal": "Portal: Create a resource > Containers > Container Instances. Basics: resource group rg-az104-lab08, a Container name, Image source Quickstart images, image mcr.microsoft.com/azuredocs/aci-helloworld:latest (Linux), Availability zones None > Next: Networking. Choose private networking, not the quickstart public DNS name label (that makes a public address). The Networking type field and ports are not confirmed, check the current portal. Then Review + create > Create."
+          },
+          {
+            "portal": "Portal: Verify with the container > Overview (Status Running) and Settings > Containers > Logs."
           }
         ]
       },
@@ -1249,9 +1410,21 @@
           {
             "cmd": "az provider register --namespace Microsoft.OperationalInsights"
           },
+          {
+            "portal": "Portal: Subscriptions > your subscription > Settings > Resource providers > select Microsoft.App > Register, then Microsoft.OperationalInsights. The state goes Registering, then Registered. Whether the portal wizard needs OperationalInsights is not confirmed, check the current portal. The containerapp CLI extension is CLI only."
+          },
           "PowerShell: Register-AzResourceProvider -ProviderNamespace Microsoft.App (and Microsoft.OperationalInsights). Then create the app (the image name must be lowercase):",
           {
             "cmd": "az containerapp up --name <container-app-name> --resource-group rg-az104-lab08 --location eastus2 --environment <environment-name> --image mcr.microsoft.com/k8se/quickstart:latest --target-port 80 --ingress external --query properties.configuration.ingress.fqdn"
+          },
+          {
+            "portal": "Portal: Search Container Apps > Create > Container App. Basics: resource group rg-az104-lab08, name, Deployment source Container image, Region East US 2, and a Container Apps environment (default or new). Next: Container > Use quickstart image. Review + create > Create > Go to resource."
+          },
+          {
+            "portal": "Portal: Ingress is on the App Configuration tab (not a separate tab): the CLI step uses external ingress, so choose Enabled, Accepting traffic from anywhere, Ingress type HTTP, Target port 80 (the lab value; Learn does not state it, check the current portal). External ingress is internet-reachable, so delete the group the same day. Open the Application Url to test."
+          },
+          {
+            "portal": "Portal: To scale, Container app > Scale > Edit and deploy > Scale tab (Learn also calls it Scale and replicas) > set Min and Max replicas > Add > Rule name, Type HTTP Scaling, Concurrent requests > save the new revision. Defaults are min 0, max 10, 10 concurrent requests."
           },
           "Scale it: Portal: Container Apps > Scale > Edit and deploy > Scale tab > add an HTTP rule. Any scale-rule edit creates a new revision."
         ]
@@ -1266,17 +1439,20 @@
       {
         "sym": "Creating a Container App fails with MissingSubscriptionRegistration: The subscription is not registered to use namespace {namespace} (or NoRegisteredProviderFound).",
         "cause": "The resource provider is not registered on your subscription.",
-        "fix": "Diagnose: az provider list --query \"[?namespace=='Microsoft.App']\" -o table. Fix: az provider register --namespace Microsoft.App, then wait for Registered and retry."
+        "fix": "Diagnose: az provider list --query \"[?namespace=='Microsoft.App']\" -o table. Fix: az provider register --namespace Microsoft.App, then wait for Registered and retry.",
+        "portal": "Portal: Diagnose: Subscriptions > your subscription > Settings > Resource providers, search Microsoft.App and read the status. Fix: select it > Register and wait for Registered, then retry. A portal click path to un-register it for a try-it is not in Recon, check the current portal."
       },
       {
         "sym": "A swap stops, and later updates fail: The slot cannot be changed because its configuration settings have been prepared for swap.",
         "cause": "A swap with preview was started and never finished. Warm-up requests that return HTTP errors or time out (90 seconds per request, up to 5 retries) also stop a swap and leave the target slot up.",
-        "fix": "Complete the swap (--action swap) or cancel it (--action reset), then fix what the warm-up request needs."
+        "fix": "Complete the swap (--action swap) or cancel it (--action reset), then fix what the warm-up request needs.",
+        "portal": "Portal: To cause it, start a swap with preview: Deployment slots > Swap > tick Perform swap with preview > Start Swap and stop after phase 1. To fix, reopen Swap, choose Complete Swap or Cancel Swap in Swap action and press the matching button > Close. Preview is not usable if site authentication is on."
       },
       {
         "sym": "A container will not start and the platform reports an image pull problem. The exact log text is not verified, so read yours.",
         "cause": "A wrong image name or tag, missing credentials, or a missing acrPull role. For ACI the cause can be the same (a bad tag); for a private registry use a managed identity.",
-        "fix": "Container Apps: Container app > Diagnose and solve problems > Availability and Performance > Image Pull Failures. Correct the tag, or grant acrPull. Pull validation only runs when the image reference changes, so change the tag to re-check."
+        "fix": "Container Apps: Container app > Diagnose and solve problems > Availability and Performance > Image Pull Failures. Correct the tag, or grant acrPull. Pull validation only runs when the image reference changes, so change the tag to re-check.",
+        "portal": "Portal: To cause it, set a wrong image tag when you create the app (changing an existing app image is not confirmed, check the current portal). To diagnose, Container app > Diagnose and solve problems > Availability and Performance > Image Pull Failures; the revision dropdown covers 24 hours and Click to show reveals counts. Fix: correct the tag, or grant acrPull (the portal click path for that role is not confirmed, check the current portal)."
       }
     ],
     "cleanup": [
