@@ -1494,10 +1494,16 @@
           {
             "cmd": "Get-AzContext"
           },
+          {
+            "portal": "Portal: Search Subscriptions > Subscriptions. Confirm the subscription name and the Subscription ID (select the name to open the Essentials page). If a subscription is missing, select the Settings icon > Directories + subscriptions. The \"Subscription equals all\" filter wording is not confirmed, check the current portal."
+          },
           "Read the name that comes back. Is this your lab subscription?",
           "Create the resource group rg-az104-lab09 in East US 2 (Portal: Resource groups > Create).",
           {
             "cmd": "az group create -n rg-az104-lab09 -l eastus2"
+          },
+          {
+            "portal": "Portal: Resource groups > Create. Choose the Subscription, set Resource group name to rg-az104-lab09 and Region to East US 2. Review + create > Create. The notification offers Go to resource group."
           },
           "Cost check: budgets only notify and are evaluated about every 24 hours, so an alert can arrive about a day late. Turn on auto-shutdown for both VMs once they exist (VM > Operations > Auto-shutdown > On):",
           {
@@ -1505,6 +1511,9 @@
           },
           {
             "cmd": "az vm auto-shutdown -g rg-az104-lab09 -n vm-app --time 18:00"
+          },
+          {
+            "portal": "Portal: Virtual machines > vm-web > Operations > Auto-shutdown. Turn it On, set the time to 18:00 and check the Time zone (the default is UTC). Optionally turn on Send notification before shutdown (an email or webhook URL). Save. Repeat for vm-app."
           }
         ]
       },
@@ -1539,6 +1548,18 @@
           {
             "cmd": "az network vnet subnet update -g rg-az104-lab09 --vnet-name vnet9 -n snet-app --network-security-group nsg9"
           },
+          {
+            "portal": "Portal: Virtual networks > + Create. Basics: resource group rg-az104-lab09, Name vnet9, Region East US 2. Next twice to IP addresses: set the address space 10.9.0.0/16, then edit the default subnet: name snet-web, starting address 10.9.1.0, size /24 > Save. Select + Add a subnet: name snet-app, starting address 10.9.2.0, size /24 > Add. Review + create > Create. You should see the VNet and subnet ranges listed."
+          },
+          {
+            "portal": "Portal: Subnet outbound access runs the opposite way to the CLI flag. Virtual networks > vnet9 > Subnets > select snet-web, then repeat for snet-app > Default outbound access > Save. The intent: both subnets must reach the internet outbound, so do not make them private subnets and leave Default outbound access enabled. The exact label and value that enable outbound are unconfirmed, check the current portal. A VM that already exists must be stopped (deallocated) after a change."
+          },
+          {
+            "portal": "Portal: Application security groups > + Create: resource group rg-az104-lab09, name asg-web, Region East US 2 > Review + create > Create. Repeat for asg-app. Then Network security groups (not classic) > + Create: resource group rg-az104-lab09, Name nsg9, Region East US 2 > Review + create > Create."
+          },
+          {
+            "portal": "Portal: nsg9 > Inbound security rules > + Add. Source: Application security group > asg-web. Destination: Application security group > asg-app. Service SSH, Action Allow, Priority 200, Name Allow-SSH-web-to-app > Add. The source is the group asg-web, never Any or the internet. Then nsg9 > Settings > Subnets > + Associate > vnet9 and snet-app > OK. You should see the rule and snet-app listed. The NICs in both groups must be in the same VNet."
+          },
           "If a flag is rejected (the ASG flags in particular), run the command with -h. The rule allows port 22 only from the web group to the app group, never from Any or the internet."
         ]
       },
@@ -1552,8 +1573,20 @@
           {
             "cmd": "az vm create -g rg-az104-lab09 -n vm-app --image Ubuntu2204 --size Standard_B2s --vnet-name vnet9 --subnet snet-app --nsg-rule NONE --public-ip-address \"\" --generate-ssh-keys"
           },
+          {
+            "portal": "Portal: Virtual machines > Create > Azure virtual machine. Basics: resource group rg-az104-lab09, name vm-web (repeat for vm-app), Region East US 2, Availability No infrastructure redundancy required, Security type Standard, Image Ubuntu Server 22.04 LTS - Gen2, Size Standard_B2s. Authentication type SSH public key, username azureuser, SSH public key source Generate new key pair, and a Key pair name. Public inbound ports: None (the Learn quickstart opens 22 and 80, do not copy that)."
+          },
+          {
+            "portal": "Portal: On the Networking tab choose virtual network vnet9, subnet snet-web (snet-app for vm-app) and Public IP None. For the NIC network security group choose None; that option is unconfirmed (Learn shows Advanced with a new NSG), check the current portal, and never add an allow rule for 22 or 3389. Repeat the whole create for vm-app. Review + create > Create > Download private key and create resource, and keep the .pem file private."
+          },
           "Put each VM's network card in its ASG. Portal: VM > Networking > Application security groups > Configure. If the az vm create command has no ASG flag, read az network nic ip-config update -h.",
-          "Note each VM's private IP in the portal (they should be 10.9.1.4 and 10.9.2.4; use yours below)."
+          {
+            "portal": "Portal: Virtual machines > vm-web > Networking > Application security groups tab > Configure the application security groups > tick asg-web > Save. Repeat for vm-app with asg-app. Another Learn tutorial words this as Add application security groups, so look for the matching button. The NIC page does not show ASG membership, so confirm on the VM Networking page."
+          },
+          "Note each VM's private IP in the portal (they should be 10.9.1.4 and 10.9.2.4; use yours below).",
+          {
+            "portal": "Portal: Virtual machines > vm-web > Networking > select the network interface > Overview or IP configurations to read its private IP; repeat for vm-app. Learn confirms those NIC pages show private IPs; whether the VM Overview page shows it is not confirmed, check the current portal."
+          }
         ]
       },
       {
@@ -1563,9 +1596,15 @@
           {
             "cmd": "az network bastion create -n bas9 -g rg-az104-lab09 --sku Developer --vnet-name vnet9"
           },
+          {
+            "portal": "Portal: Virtual machines > vm-web > Connect > Connect via Bastion. Authentication Type SSH Private Key from Local File, Username azureuser, choose the .pem file you downloaded with the VM > Connect. Bastion Developer deploys itself on the first Connect, stays deployed, handles one VM at a time and works in this virtual network only. No AzureBastionSubnet or public IP is needed. Port 22 must be reachable inside the VNet only; never open it to the internet, Any or *."
+          },
           "Bastion Developer works in the same virtual network only, and East US 2 is on its list. The VM must allow port 22 inbound, but the documentation does not name the source for the Developer SKU, so never open 22 to Internet. If Bastion cannot connect, do not open port 22 to Any, Internet or *. Use Run Command, which needs no inbound port. Test that vm-web can reach vm-app on port 22:",
           {
             "cmd": "az vm run-command invoke -g rg-az104-lab09 -n vm-web --command-id RunShellScript --scripts \"nc -zvw3 10.9.2.4 22\""
+          },
+          {
+            "portal": "Portal: Virtual machines > vm-web > Operations > Run command > RunShellScript > type the script nc -zvw3 10.9.2.4 22 (use the real vm-app private IP if it differs) > Run. Output shows only the last 4,096 bytes and takes at least about 20 seconds. It needs outbound 443 from the VM (see the subnet outbound step) and a role such as Virtual Machine Contributor; Reader cannot run it."
           }
         ]
       },
@@ -1575,6 +1614,9 @@
           "Network Watcher IP flow verify tells you whether a packet would be allowed or denied, and which rule decides. It tests TCP and UDP only, needs a running VM and a Network Watcher in the VM's region.",
           {
             "cmd": "az network watcher test-ip-flow -g rg-az104-lab09 --vm vm-app --direction Inbound --protocol TCP --local 10.9.2.4:22 --remote 10.9.1.4:60000"
+          },
+          {
+            "portal": "Portal: Network Watcher > Network diagnostic tools > IP flow verify. Select the Virtual machine vm-app and its Network interface (the VM must be running). Protocol TCP, Direction Inbound, Local port 22, Remote IP address 10.9.1.4, Remote port 60000 (there is no local IP field). Select Verify IP flow. The result is Access allowed or Access denied, plus the security rule name and a link to the NSG (no link when a default rule decided)."
           },
           "Portal: Network Watcher > Network diagnostic tools > IP flow verify. Expect Access Allow."
         ]
@@ -1589,17 +1631,20 @@
       {
         "sym": "New SSH connections from vm-web to vm-app fail (usually as a timeout); an SSH session opened before the change keeps working.",
         "cause": "A Deny rule with a lower priority number wins over the Allow at 200. To try it: az network nsg rule create -g rg-az104-lab09 --nsg-name nsg9 -n Deny-SSH --priority 100 --access Deny --direction Inbound --protocol Tcp --source-asgs asg-web --destination-asgs asg-app --destination-port-ranges 22. NSGs are stateful, so only new flows are blocked.",
-        "fix": "Diagnose with IP flow verify (the command above); an Access Deny result carries the name of the rule. Cross-check with Effective security rules. Fix: delete the Deny-SSH rule (NSG > Inbound security rules, or az network nsg rule delete -h) or change its priority to 300, then run IP flow verify again and expect Access Allow."
+        "fix": "Diagnose with IP flow verify (the command above); an Access Deny result carries the name of the rule. Cross-check with Effective security rules. Fix: delete the Deny-SSH rule (NSG > Inbound security rules, or az network nsg rule delete -h) or change its priority to 300, then run IP flow verify again and expect Access Allow.",
+        "portal": "Portal: To cause it, nsg9 > Inbound security rules > + Add: Source Application security group asg-web, Destination Application security group asg-app, Service SSH, Action Deny, Priority 100, Name Deny-SSH > Add. To diagnose, Network Watcher > IP flow verify as above; Access denied names the rule. Also VM > Networking > the NIC > Help > Effective security rules (the VM must run; whether it shows a subnet-level NSG is not confirmed, check the current portal), or Network Watcher > Effective security rules. To fix, delete Deny-SSH or change its priority to 300, then verify again."
       },
       {
         "sym": "A VM cannot install packages or reach the internet.",
         "cause": "New subnets are private by default (default outbound access is off), so the VM has no outbound internet.",
-        "fix": "Run az network vnet subnet update --default-outbound true on the subnet. VMs that already exist must be stopped and deallocated for it to take effect."
+        "fix": "Run az network vnet subnet update --default-outbound true on the subnet. VMs that already exist must be stopped and deallocated for it to take effect.",
+        "portal": "Portal: To cause it, create the subnet and leave Default outbound access as the portal sets it (Learn says new subnets are private by default). To diagnose, VM > Operations > Run command and try a command that needs the internet; it fails. To fix, Virtual networks > vnet9 > Subnets > the subnet > Default outbound access > Save, so it can reach the internet outbound. The portal setting runs opposite to the CLI flag; label and value are unconfirmed, check the current portal. Stop and deallocate existing VMs."
       },
       {
         "sym": "Bastion Developer is missing from the Connect menu, or cannot reach a second network.",
         "cause": "It is offered only in certain regions (East US is not one) and supports the same virtual network only, one VM at a time.",
-        "fix": "Use East US 2, and use Run Command for anything in a peered network."
+        "fix": "Use East US 2, and use Run Command for anything in a peered network.",
+        "portal": "Portal: To see it, VM > Connect > Connect via Bastion. Bastion Developer deploys on the first Connect, works in the same virtual network only, one VM at a time, and does not support VNet peering (a VM in a peered network fails). East US 2 is supported; which regions lack it is not in Recon, check the current portal. To fix, use a VM in East US 2 and use VM > Operations > Run command for anything in a peered network."
       }
     ],
     "cleanup": [
@@ -1642,10 +1687,16 @@
           {
             "cmd": "Get-AzContext"
           },
+          {
+            "portal": "Portal: Search Subscriptions > Subscriptions. Confirm the subscription name and the Subscription ID (select the name to open the Essentials page). If a subscription is missing, select the Settings icon > Directories + subscriptions. The \"Subscription equals all\" filter wording is not confirmed, check the current portal."
+          },
           "Read the name that comes back. Is this your lab subscription?",
           "Create the resource group rg-az104-lab10 in East US 2 (Portal: Resource groups > Create).",
           {
             "cmd": "az group create -n rg-az104-lab10 -l eastus2"
+          },
+          {
+            "portal": "Portal: Resource groups > Create. Choose the Subscription, set Resource group name to rg-az104-lab10 and Region to East US 2. Review + create > Create. The notification offers Go to resource group."
           },
           "Cost check: budgets only notify and are evaluated about every 24 hours, so an alert can arrive about a day late. Turn on auto-shutdown for both VMs once they exist:",
           {
@@ -1653,6 +1704,9 @@
           },
           {
             "cmd": "az vm auto-shutdown -g rg-az104-lab10 -n vm-b --time 18:00"
+          },
+          {
+            "portal": "Portal: Virtual machines > vm-a > Operations > Auto-shutdown. Turn it On, set the time to 18:00 and check the Time zone (the default is UTC). Optionally turn on Send notification before shutdown (an email or webhook URL). Save. Repeat for vm-b."
           }
         ]
       },
@@ -1678,7 +1732,22 @@
           {
             "cmd": "az vm create -g rg-az104-lab10 -n vm-b --image Ubuntu2204 --size Standard_B2s --vnet-name vnet-b --subnet snet-b --nsg-rule NONE --public-ip-address \"\" --generate-ssh-keys"
           },
-          "If a flag is rejected, run az vm create -h. Their private IPs should be 10.10.1.4 and 10.20.1.4; confirm in the portal."
+          {
+            "portal": "Portal: Virtual networks > + Create (once for vnet-a, once for vnet-b). Basics: resource group rg-az104-lab10, Name vnet-a, Region East US 2. Next twice to IP addresses: set the address space 10.10.0.0/16, then edit the default subnet: name snet-a, starting address 10.10.1.0, size /24 > Save. Then repeat for vnet-b: address space 10.20.0.0/16, subnet snet-b, starting address 10.20.1.0, size /24. Review + create > Create. You should see the VNet and subnet ranges listed."
+          },
+          {
+            "portal": "Portal: Subnet outbound access runs the opposite way to the CLI flag. Virtual networks > vnet-a > Subnets > select snet-a, then repeat for vnet-b and snet-b > Default outbound access > Save. The intent: both subnets must reach the internet outbound, so do not make them private subnets and leave Default outbound access enabled. The exact label and value that enable outbound are unconfirmed, check the current portal. A VM that already exists must be stopped (deallocated) after a change."
+          },
+          {
+            "portal": "Portal: Virtual machines > Create > Azure virtual machine. Basics: resource group rg-az104-lab10, name vm-a (repeat for vm-b), Region East US 2, Availability No infrastructure redundancy required, Security type Standard, Image Ubuntu Server 22.04 LTS - Gen2, Size Standard_B2s. Authentication type SSH public key, username azureuser, SSH public key source Generate new key pair, and a Key pair name. Public inbound ports: None (the Learn quickstart opens 22 and 80, do not copy that)."
+          },
+          {
+            "portal": "Portal: On the Networking tab choose virtual network vnet-a, subnet snet-a (vnet-b and snet-b for vm-b) and Public IP None. For the NIC network security group choose None; that option is unconfirmed (Learn shows Advanced with a new NSG), check the current portal, and never add an allow rule for 22 or 3389. Repeat the whole create for vm-b. Review + create > Create > Download private key and create resource, and keep the .pem file private."
+          },
+          "If a flag is rejected, run az vm create -h. Their private IPs should be 10.10.1.4 and 10.20.1.4; confirm in the portal.",
+          {
+            "portal": "Portal: Virtual machines > vm-a > Networking > select the network interface > Overview to read its private IP; repeat for vm-b. Expect 10.10.1.4 and 10.20.1.4."
+          }
         ]
       },
       {
@@ -1693,6 +1762,9 @@
           },
           {
             "cmd": "az network vnet peering list -g rg-az104-lab10 --vnet-name vnet-a --out table"
+          },
+          {
+            "portal": "Portal: vnet-a > Settings > Peerings > + Add. Remote virtual network summary: Peering link name b-to-a, Deployment model Resource Manager, Virtual network vnet-b, leave the \"Allow ... to access ...\" option selected. Local virtual network summary: Peering link name a-to-b, access allowed. The CLI also sets allow forwarded traffic; the matching option is not confirmed, check the current portal. Add, then Refresh: the status goes from Updating to Connected. This one wizard creates both links; vnet-a > Peerings lists them."
           }
         ]
       },
@@ -1709,9 +1781,18 @@
           {
             "cmd": "az network private-dns link vnet create -g rg-az104-lab10 -n link-b --zone-name lab10.internal --virtual-network vnet-b --registration-enabled true"
           },
+          {
+            "portal": "Portal: Private DNS zones > Create (under Marketplace choose Private DNS zone). Resource group rg-az104-lab10, Name lab10.internal > Review + Create > Create."
+          },
+          {
+            "portal": "Portal: lab10.internal > DNS Management > Virtual Network Links > + Add. Link name link-a, virtual network vnet-a, tick Enable auto registration > Create. Repeat with link-b and vnet-b. Then DNS Management > Recordsets: A records for vm-a and vm-b should show Auto registered True. Peering alone does not resolve names. Only the primary NIC registers, and a record goes away when its VM is stopped or deleted."
+          },
           "Prove it from vm-a with Run Command (output is capped at the last 4,096 bytes):",
           {
             "cmd": "az vm run-command invoke -g rg-az104-lab10 -n vm-a --command-id RunShellScript --scripts \"getent hosts vm-b.lab10.internal; ping -c 2 10.20.1.4\""
+          },
+          {
+            "portal": "Portal: Virtual machines > vm-a > Operations > Run command > RunShellScript > type the script getent hosts vm-b.lab10.internal; ping -c 2 10.20.1.4 > Run. Output shows only the last 4,096 bytes and takes at least about 20 seconds. It needs outbound 443 from the VM (see the subnet outbound step) and a role such as Virtual Machine Contributor; Reader cannot run it."
           }
         ]
       },
@@ -1728,12 +1809,24 @@
           {
             "cmd": "az network vnet subnet update -g rg-az104-lab10 --vnet-name vnet-a -n snet-a --route-table rt-a"
           },
+          {
+            "portal": "Portal: Route tables > + Create. Resource group rg-az104-lab10, Region East US 2, Name rt-a, leave Propagate gateway routes at its default > Review + create > Create. Then rt-a > Settings > Routes > + Add: Route name to-b-drop, Address prefix destination IP Addresses, Destination IP addresses/CIDR 10.20.0.0/16, Next hop type None > Add. Learn's tutorial shows Virtual appliance, not None, so check the current portal that None is offered."
+          },
+          {
+            "portal": "Portal: rt-a > Settings > Subnets > + Associate > virtual network vnet-a, subnet snet-a > OK. A route with the same prefix as the peering route overrides it, so traffic from snet-a to 10.20.0.0/16 is dropped."
+          },
           "Ask Network Watcher where the packet goes. If it says no Network Watcher exists in the region, enable one (az network watcher configure -g NetworkWatcherRG -l eastus2 --enabled true). Without the UDR the next hop type is VirtualNetworkPeering; with it, None plus the route table's ID:",
           {
             "cmd": "az network watcher show-next-hop -g rg-az104-lab10 --vm vm-a --source-ip 10.10.1.4 --dest-ip 10.20.1.4 --out table"
           },
           {
             "cmd": "az network nic show-effective-route-table -g rg-az104-lab10 -n <nic-name>"
+          },
+          {
+            "portal": "Portal: Network Watcher > Network diagnostic tools > Next hop. Select the Virtual machine vm-a and its Network interface, Source IP address 10.10.1.4, Destination IP address 10.20.1.4 > Next hop. After the route you should see next hop type None and the route table ID. Before it, Learn's example shows type VirtualNetwork with route table ID System Route, while the lab text says VirtualNetworkPeering; which a peered network shows is not confirmed, check the current portal."
+          },
+          {
+            "portal": "Portal: Virtual machines > vm-a > Settings > Networking > select the network interface > Help > Effective routes (the VM must be running). Look for the to-b-drop route to 10.20.0.0/16."
           },
           "Run the ping from the DNS step again. It should now fail."
         ]
@@ -1749,22 +1842,26 @@
       {
         "sym": "Peering is refused with an error like: Cannot create or update peering because address space of virtual networks overlap. (the page gives examples, so your wording may differ)",
         "cause": "The two networks use overlapping address ranges. To try it: create vnet-c with 10.10.0.0/16 and try to peer it with vnet-a.",
-        "fix": "Find the overlap: az network vnet show -g rg-az104-lab10 -n <vnet> --query \"addressSpace.addressPrefixes\". Change one network's range. Do not remove a range that still holds subnets."
+        "fix": "Find the overlap: az network vnet show -g rg-az104-lab10 -n <vnet> --query \"addressSpace.addressPrefixes\". Change one network's range. Do not remove a range that still holds subnets.",
+        "portal": "Portal: To cause it, create vnet-c with address space 10.10.0.0/16 (it creates fine), then vnet-c > Settings > Peerings > + Add and choose vnet-a; the overlap error appears at the peering. Learn gives example messages only (\"you might see\"), so your wording may differ. To diagnose, open each VNet and read its address space (the blade is not confirmed, check the current portal). To fix, change one range; do not remove a range that still holds subnets."
       },
       {
         "sym": "The peering status shows Disconnected.",
         "cause": "One of the two links was deleted. To try it: az network vnet peering delete -g rg-az104-lab10 --vnet-name vnet-a -n a-to-b, then check az network vnet peering show -g rg-az104-lab10 --vnet-name vnet-b -n b-to-a --query peeringState.",
-        "fix": "Delete the remaining link and create both links again, then confirm Connected."
+        "fix": "Delete the remaining link and create both links again, then confirm Connected.",
+        "portal": "Portal: To cause it, vnet-a > Settings > Peerings > tick a-to-b > Delete > type delete > Delete. Then check Status on vnet-b > Peerings. Learn conflicts here: one page says deleting one side also deletes the remote link, another says the surviving side becomes Disconnected. The portal status flip is unreliable, so do not rely on it; check the current portal. To fix, delete the remaining link and + Add both again, then confirm Connected."
       },
       {
         "sym": "Traffic from vm-a to vm-b stops after you add the route table.",
         "cause": "The UDR to-b-drop has next hop type None and wins over the peering route. Connection troubleshoot reports the issue type UserDefinedRoute.",
-        "fix": "Diagnose with the next hop command and az network nic show-effective-route-table (the peering route shows as Invalid). Delete the route or detach the route table, then test again."
+        "fix": "Diagnose with the next hop command and az network nic show-effective-route-table (the peering route shows as Invalid). Delete the route or detach the route table, then test again.",
+        "portal": "Portal: To diagnose, Network Watcher > Connection troubleshoot > Source vm-a, Destination vm-b, protocol TCP, port 22 > Run diagnostic tests. Expect Unreachable with hop issue UserDefinedRoute; the portal tab was not read directly, check the current portal. The source VM needs outbound TCP to 169.254.169.254:80 and 168.63.129.16:8037. Also use Next hop and Effective routes as above. To fix, delete to-b-drop from rt-a > Settings > Routes or remove the subnet association; the exact buttons are not confirmed, check the current portal."
       },
       {
         "sym": "Run Command finishes with no output.",
         "cause": "Outbound 443 is blocked or the subnet has no outbound access.",
-        "fix": "Set the subnet to allow outbound (az network vnet subnet update --default-outbound true; stop and deallocate existing VMs for it to apply) and allow 443 to Azure."
+        "fix": "Set the subnet to allow outbound (az network vnet subnet update --default-outbound true; stop and deallocate existing VMs for it to apply) and allow 443 to Azure.",
+        "portal": "Portal: To diagnose, VM > Operations > Run command > RunShellScript and run a command; it returns no output. It needs outbound 443. To fix, Virtual networks > the VNet > Subnets > the subnet > Default outbound access > Save so the subnet can reach the internet outbound (the portal setting runs opposite to the CLI flag; label and value unconfirmed, check the current portal), and stop and deallocate existing VMs. Also allow outbound 443 to Azure; where an NSG outbound rule would be changed is not confirmed, check the current portal."
       }
     ],
     "cleanup": [
@@ -1808,10 +1905,16 @@
           {
             "cmd": "Get-AzContext"
           },
+          {
+            "portal": "Portal: Search Subscriptions > Subscriptions. Confirm the subscription name and the Subscription ID (select the name to open the Essentials page). If a subscription is missing, select the Settings icon > Directories + subscriptions. The \"Subscription equals all\" filter wording is not confirmed, check the current portal."
+          },
           "Read the name that comes back. Is this your lab subscription?",
           "Create the resource group rg-az104-lab11 in East US 2 (Portal: Resource groups > Create).",
           {
             "cmd": "az group create -n rg-az104-lab11 -l eastus2"
+          },
+          {
+            "portal": "Portal: Resource groups > Create. Choose the Subscription, set Resource group name to rg-az104-lab11 and Region to East US 2. Review + create > Create. The notification offers Go to resource group."
           },
           "Cost check: budgets only notify and are evaluated about every 24 hours, so an alert can arrive about a day late. Turn on auto-shutdown for both VMs once they exist:",
           {
@@ -1819,6 +1922,9 @@
           },
           {
             "cmd": "az vm auto-shutdown -g rg-az104-lab11 -n vm-lb2 --time 18:00"
+          },
+          {
+            "portal": "Portal: Virtual machines > vm-lb1 > Operations > Auto-shutdown. Turn it On, set the time to 18:00 and check the Time zone (the default is UTC). Optionally turn on Send notification before shutdown (an email or webhook URL). Save. Repeat for vm-lb2."
           }
         ]
       },
@@ -1838,12 +1944,33 @@
           {
             "cmd": "az network nsg rule create -g rg-az104-lab11 --nsg-name nsg11 -n Allow-Web --priority 200 --direction Inbound --access Allow --protocol Tcp --destination-port-ranges 80"
           },
+          {
+            "portal": "Portal: Virtual networks > + Create. Basics: resource group rg-az104-lab11, Name vnet11, Region East US 2. Next twice to IP addresses: set the address space 10.11.0.0/16, then edit the default subnet: name snet-web, starting address 10.11.1.0, size /24 > Save. Review + create > Create. You should see the VNet and subnet ranges listed."
+          },
+          {
+            "portal": "Portal: Subnet outbound access runs the opposite way to the CLI flag. Virtual networks > vnet11 > Subnets > select snet-web > Default outbound access > Save. The intent: the subnet must reach the internet outbound so nginx can install, so do not make it a private subnet and leave Default outbound access enabled. The exact label and value that enable outbound are unconfirmed, check the current portal. A VM that already exists must be stopped (deallocated) after a change."
+          },
+          {
+            "portal": "Portal: Network security groups > + Create: resource group rg-az104-lab11, Name nsg11, Region East US 2 > Review + create > Create. Then nsg11 > Inbound security rules > + Add: Source Any, Service HTTP (or Custom, port 80, Protocol TCP), Action Allow, Priority 200, Name Allow-Web > Add. This rule is only for port 80; add nothing for 22 or 3389."
+          },
+          {
+            "portal": "Portal: nsg11 > Settings > Subnets > + Associate > vnet11 and snet-web > OK. The CLI step attaches nsg11 to each VM NIC; this portal route covers both NICs through the subnet instead, because the wizard option for a NIC network security group is unconfirmed, check the current portal."
+          },
           "The VMs use --nsg-rule NONE and no public IP, so the only inbound rule in this lab is Allow-Web on port 80; nothing allows 22 or 3389 from Any or Internet. Create a text file named cloud-init.txt whose first line is #cloud-config and which lists the nginx package under packages:. It installs the web server on first boot. Then create two VMs with no public IP, using it as custom data. If a flag is rejected, run az vm create -h.",
           {
             "cmd": "az vm create -g rg-az104-lab11 -n vm-lb1 --image Ubuntu2204 --size Standard_B2s --vnet-name vnet11 --subnet snet-web --nsg nsg11 --nsg-rule NONE --public-ip-address \"\" --custom-data cloud-init.txt --generate-ssh-keys"
           },
           {
             "cmd": "az vm create -g rg-az104-lab11 -n vm-lb2 --image Ubuntu2204 --size Standard_B2s --vnet-name vnet11 --subnet snet-web --nsg nsg11 --nsg-rule NONE --public-ip-address \"\" --custom-data cloud-init.txt --generate-ssh-keys"
+          },
+          {
+            "portal": "Portal: Virtual machines > Create > Azure virtual machine. Basics: resource group rg-az104-lab11, name vm-lb1 (repeat for vm-lb2), Region East US 2, Availability No infrastructure redundancy required, Security type Standard, Image Ubuntu Server 22.04 LTS - Gen2, Size Standard_B2s. Authentication type SSH public key, username azureuser, SSH public key source Generate new key pair, and a Key pair name. Public inbound ports: None (the Learn quickstart opens 22 and 80, do not copy that)."
+          },
+          {
+            "portal": "Portal: On the Networking tab choose virtual network vnet11, subnet snet-web and Public IP None. For the NIC network security group choose None; that option is unconfirmed (Learn shows Advanced with a new NSG), check the current portal, and never add an allow rule for 22 or 3389. Leave nsg11 to the subnet association. Review + create > Create > Download private key and create resource, and keep the .pem file private."
+          },
+          {
+            "portal": "Portal: On the Advanced tab find the custom data (cloud-init) text box; its portal label is not confirmed, check the current portal. Paste the contents of cloud-init.txt as described in the step above (first line #cloud-config, the nginx package under packages:). Installing nginx needs outbound internet, so snet-web must not be a private subnet. Create, then repeat the whole create for vm-lb2."
           }
         ]
       },
@@ -1855,14 +1982,32 @@
           {
             "cmd": "az network lb probe create -g rg-az104-lab11 --lb-name lb11 -n probe80 --protocol tcp --port 80"
           },
-          "Test it: browse to the frontend public IP address of the load balancer. The nginx welcome page should load. The probe comes from the address 168.63.129.16 (service tag AzureLoadBalancer); an HTTP probe is up only on a 200 response."
+          {
+            "portal": "Portal: Load balancers > + Create > Standard Load Balancer. Basics: resource group rg-az104-lab11, Name lb11, Region East US 2, SKU Standard, Type Public, Tier Regional > Next: Frontend IP configuration. + Add a frontend IP configuration: Name, IP version IPv4, IP type IP address, Public IP address Create new (Name; leave Availability zone and Routing preference at their defaults) > Save."
+          },
+          {
+            "portal": "Portal: Backend pools > + Add a backend pool: Name, Virtual network vnet11, Backend Pool Configuration IP Address. How to add the two VMs (by IP address or by NIC) is not covered by Learn's quickstart, which adds VMs from the VM wizard instead, so check the current portal."
+          },
+          {
+            "portal": "Portal: Inbound rules > + Add a load balancing rule: Name, IP Version IPv4, the Frontend IP address, the Backend pool, Protocol TCP, Port 80, Backend port 80. Health probe > Create new: Name probe80, Protocol TCP, port 80. Learn picks HTTP and leaves the other probe fields at their defaults, so the TCP choice and the Port and Interval fields are unconfirmed, check the current portal. Review + create > Create."
+          },
+          "Test it: browse to the frontend public IP address of the load balancer. The nginx welcome page should load. The probe comes from the address 168.63.129.16 (service tag AzureLoadBalancer); an HTTP probe is up only on a 200 response.",
+          {
+            "portal": "Portal: Public IP addresses > open the frontend IP resource > copy the IP address, then browse to http://<ip>. You should see the nginx default page; a refresh does not always change the backend (flow hashing). To watch the probe, open the load balancer > Metrics > Health Probe Status, aggregation Avg. Data Path Availability can take up to 10 minutes to appear."
+          }
         ]
       },
       {
         "t": "Optional and costly: Application Gateway (read only is fine)",
         "s": [
           "Application Gateway is a layer 7 balancer (it understands URLs) with optional web application firewall. It bills a fixed hourly charge plus capacity units, so only build it if you want to, and delete it as soon as you are done. A partial hour bills as a full hour.",
-          "It needs its own subnet (a name that does not start with a number), and for v2 the NSG on that subnet must allow inbound ports 65200 to 65535. Application Gateway v1 was retired on April 28, 2026."
+          "It needs its own subnet (a name that does not start with a number), and for v2 the NSG on that subnet must allow inbound ports 65200 to 65535. Application Gateway v1 was retired on April 28, 2026.",
+          {
+            "portal": "Portal: (read only, stop before Create) Application Gateways > + Create > Application Gateway. Basics: Name, Region, Tier Standard V2, Deployment tier (Standard, Accelerated preview or Network Isolated), Virtual network, Subnet. It needs its own dedicated subnet, /28 or larger (/26 or larger recommended), that cannot be resized later. Learn's quickstart shows no hourly cost warning and the pricing page was not checked, so check the current portal for a cost notice."
+          },
+          {
+            "portal": "Portal: Frontends: Frontend IP address type Public, add a new public IP. Backends: Add a backend pool, with Add backend pool without targets set to Yes. Configuration > Add a routing rule: Rule name, Priority (1 to 20000); Listener tab: Listener name, Frontend IP Public IPv4; Backend targets tab: Target type Backend pool, add backend settings with Backend port 80. Do not select Create: it bills hourly until deleted. Autoscaling and WAF fields were not found, check the current portal."
+          }
         ]
       }
     ],
@@ -1875,22 +2020,26 @@
       {
         "sym": "The browser hangs when you open the frontend IP.",
         "cause": "A custom Deny rule on the AzureLoadBalancer source outranks the default AllowAzureLoadBalancerInBound rule (priority 65001), so every probe fails and no new flows are sent. Microsoft documents blocking the probe as unsupported, and NSG changes can take a few minutes. To try it: az network nsg rule create -g rg-az104-lab11 --nsg-name nsg11 -n Deny-LB-Probe --priority 150 --direction Inbound --access Deny --protocol '*' --source-address-prefix AzureLoadBalancer --destination-port-range 80",
-        "fix": "Diagnose: Network Watcher > Connection troubleshoot to the backend shows the fault DIPProbeDown (The SLB health probe reports the backend DIP as Down). IP flow verify on a backend VM: az network watcher test-ip-flow -g rg-az104-lab11 --vm vm-lb1 --direction Inbound --protocol TCP --local <vm-private-ip>:80 --remote 168.63.129.16:60000 should return Deny with the rule name. Fix: delete Deny-LB-Probe (or give an allow for the AzureLoadBalancer tag a lower priority number), wait a few minutes, and reload."
+        "fix": "Diagnose: Network Watcher > Connection troubleshoot to the backend shows the fault DIPProbeDown (The SLB health probe reports the backend DIP as Down). IP flow verify on a backend VM: az network watcher test-ip-flow -g rg-az104-lab11 --vm vm-lb1 --direction Inbound --protocol TCP --local <vm-private-ip>:80 --remote 168.63.129.16:60000 should return Deny with the rule name. Fix: delete Deny-LB-Probe (or give an allow for the AzureLoadBalancer tag a lower priority number), wait a few minutes, and reload.",
+        "portal": "Portal: To cause it, nsg11 > Inbound security rules > + Add: Source Service Tag, Source service tag AzureLoadBalancer, Destination Any, Service Custom, port ranges 80, Action Deny, Priority 150, Name Deny-LB-Probe > Add. Diagnose: load balancer > Metrics > Health Probe Status (Avg) falls toward 0; Connection troubleshoot lists DIPProbeDown, and Learn does not say which setup shows it (try destination = the frontend IP or a VM). IP flow verify on vm-lb1 (Inbound, TCP, local port 80, remote 168.63.129.16, port 60000) should deny. Fix: delete the rule, wait, reload."
       },
       {
         "sym": "The frontend IP never loads, even though the VMs are running.",
         "cause": "A Standard load balancer is closed to inbound traffic until an NSG allows it, and backend NICs must be in an NSG.",
-        "fix": "Add the Allow-Web rule on port 80 and make sure both NICs are in nsg11."
+        "fix": "Add the Allow-Web rule on port 80 and make sure both NICs are in nsg11.",
+        "portal": "Portal: To cause it, remove the Allow-Web rule from nsg11 > Inbound security rules (the delete control is not confirmed, check the current portal). To fix, add the rule back (Service HTTP, Allow, Priority 200) and check nsg11 > Settings > Subnets shows snet-web, so both VM NICs are covered. The CLI attaches the NSG to each NIC; this portal route associates it with the subnet."
       },
       {
         "sym": "Installing nginx by hand fails after the VMs joined the pool.",
         "cause": "A VM in a Standard Load Balancer backend pool loses default outbound access.",
-        "fix": "Install the software before joining the pool (custom data as in the build part), or give the subnet an explicit outbound method."
+        "fix": "Install the software before joining the pool (custom data as in the build part), or give the subnet an explicit outbound method.",
+        "portal": "Portal: To cause it, after the VMs joined the pool, VM > Operations > Run command > RunShellScript and try installing nginx; it fails because pool members lose default outbound access. To fix, install before joining the pool, using the custom data on the Advanced tab (label unconfirmed, check the current portal), or give the subnet an explicit outbound method. Learn recommends a NAT gateway; its portal steps are not covered, check the current portal."
       },
       {
         "sym": "A probe on a non-HTTP service stays down.",
         "cause": "Probe-down causes are an unhealthy VM, nothing listening on the port, or an NSG or OS firewall blocking 168.63.129.16.",
-        "fix": "Use a TCP probe for non-HTTP services and allow the AzureLoadBalancer tag."
+        "fix": "Use a TCP probe for non-HTTP services and allow the AzureLoadBalancer tag.",
+        "portal": "Portal: To diagnose, open the load balancer and find the health probe (its blade is not confirmed, check the current portal), then load balancer > Metrics > Health Probe Status. Probe-down causes are an unhealthy VM, nothing listening on the port, or an NSG or OS firewall blocking 168.63.129.16. To fix, set a TCP probe for a non-HTTP service (port field unconfirmed, check the current portal) and in nsg11 > Inbound security rules allow Source Service Tag AzureLoadBalancer."
       }
     ],
     "cleanup": [
@@ -1934,6 +2083,9 @@
           {
             "cmd": "Get-AzContext"
           },
+          {
+            "portal": "Portal: Search Subscriptions > Subscriptions. Confirm the subscription name and the Subscription ID (select the name to open the Essentials page). If a subscription is missing, select the Settings icon > Directories + subscriptions. The \"Subscription equals all\" filter wording is not confirmed, check the current portal."
+          },
           "Read the name that comes back. Is this your lab subscription?",
           "Create both resource groups in East US 2 (Portal: Resource groups > Create). Lab 12 uses rg-az104-lab12 and the separate vault group rg-az104-lab12-vault.",
           {
@@ -1942,9 +2094,15 @@
           {
             "cmd": "az group create -n rg-az104-lab12-vault -l eastus2"
           },
+          {
+            "portal": "Portal: Resource groups > Create. Create rg-az104-lab12 with Region East US 2, then repeat for the separate vault group rg-az104-lab12-vault in East US 2. Review + create > Create each time."
+          },
           "Cost check: budgets only notify and are evaluated about every 24 hours, so an alert can arrive about a day late. Turn on auto-shutdown for the VM once it exists:",
           {
             "cmd": "az vm auto-shutdown -g rg-az104-lab12 -n vm-lab12 --time 18:00"
+          },
+          {
+            "portal": "Portal: Virtual machines > vm-lab12 > Operations > Auto-shutdown. Turn it On, set the time to 18:00 and check the Time zone (the default is UTC). Optionally turn on Send notification before shutdown (an email or webhook URL). Save."
           }
         ]
       },
@@ -1960,6 +2118,18 @@
           },
           {
             "cmd": "az vm create -g rg-az104-lab12 -n vm-lab12 --image Ubuntu2204 --size Standard_B2s --vnet-name vnet12 --subnet snet-vm --nsg-rule NONE --public-ip-address \"\" --generate-ssh-keys"
+          },
+          {
+            "portal": "Portal: Virtual networks > + Create. Basics: resource group rg-az104-lab12, Name vnet12, Region East US 2. Next twice to IP addresses: set the address space 10.12.0.0/16, then edit the default subnet: name snet-vm, starting address 10.12.1.0, size /24 > Save. Review + create > Create. You should see the VNet and subnet ranges listed."
+          },
+          {
+            "portal": "Portal: Subnet outbound access runs the opposite way to the CLI flag. Virtual networks > vnet12 > Subnets > select snet-vm > Default outbound access > Save. The intent: the subnet must reach the internet outbound, so do not make it a private subnet and leave Default outbound access enabled. The exact label and value that enable outbound are unconfirmed, check the current portal. A VM that already exists must be stopped (deallocated) after a change."
+          },
+          {
+            "portal": "Portal: Virtual machines > Create > Azure virtual machine. Basics: resource group rg-az104-lab12, name vm-lab12, Region East US 2, Availability No infrastructure redundancy required, Security type Standard, Image Ubuntu Server 22.04 LTS - Gen2, Size Standard_B2s. Authentication type SSH public key, username azureuser, SSH public key source Generate new key pair, and a Key pair name. Public inbound ports: None (the Learn quickstart opens 22 and 80, do not copy that)."
+          },
+          {
+            "portal": "Portal: On the Networking tab choose virtual network vnet12, subnet snet-vm and Public IP None. For the NIC network security group choose None; that option is unconfirmed (Learn shows Advanced with a new NSG), check the current portal, and never add an allow rule for 22 or 3389. You reach the VM with Run command, not SSH. Review + create > Create > Download private key and create resource, and keep the .pem file private."
           }
         ]
       },
@@ -1973,9 +2143,24 @@
           {
             "cmd": "az monitor log-analytics workspace update -g rg-az104-lab12 --workspace-name <workspace-name> --retention-time 30"
           },
+          {
+            "portal": "Portal: Log Analytics workspaces > Create. Basics: Subscription, Resource group rg-az104-lab12, Name (your choice), Region East US 2 > Review + Create > Create. The default pricing tier is pay-as-you-go."
+          },
+          {
+            "portal": "Portal: workspace > Settings > Usage and estimated costs > Data Retention (top of the page) > set the slider to 30 days > OK. The default is 30 days. A 30-day setting may keep data 31 days, and below 31 days saves nothing; only the API or CLI goes lower than the portal slider."
+          },
+          {
+            "portal": "Portal: Same page > Daily Cap > On > enter a limit in GB per day (Learn names no Set button). The page shows a reset hour you cannot change. The cap is not exact: ingestion above it is still billed."
+          },
           "A diagnostic setting sends a resource's metrics or logs to a destination. A VM has platform metrics only, so use AllMetrics. Resource logs are not collected by default, and data can take up to 90 minutes to appear. Portal: resource > Monitoring > Diagnostic settings > Add. CLI (Bash quoting):",
           {
             "cmd": "az monitor diagnostic-settings create --name lab-diag --resource <vm-resource-id> --metrics '[{\"category\":\"AllMetrics\",\"enabled\":true}]' --workspace <workspace-resource-id>"
+          },
+          {
+            "portal": "Portal: Virtual machines > vm-lab12 > Monitoring > Diagnostic settings > Add diagnostic setting. Name lab-diag. Metrics: tick AllMetrics. Destination details: Send to Log Analytics workspace, pick your workspace > Save. Data can take about 90 minutes, and the table is created on the first record. Learn's screenshots use a key vault, not a VM, so check the current portal."
+          },
+          {
+            "portal": "Portal: For guest data, Virtual machines > vm-lab12 > Monitor (not Monitoring > Insights) > Configure > Configure monitor > Customize infrastructure monitoring. OpenTelemetry metrics is the default and goes to an Azure Monitor workspace, not Log Analytics; also select the logs-based (classic) option and pick your workspace. Review + Enable > Enable. It installs Azure Monitor Agent and a data collection rule; untick Enable recommended alerts to avoid an action group. Whether Heartbeat or Perf rows appear is not confirmed, check the current portal."
           }
         ]
       },
@@ -1991,6 +2176,12 @@
           },
           {
             "cmd": "AzureActivity | where TimeGenerated > ago(1d) | summarize count() by OperationNameValue | top 10 by count_"
+          },
+          {
+            "portal": "Portal: Monitor > Logs, with the scope set to your workspace (opening Logs from a resource's menu narrows it to that resource). Mode dropdown at top right > KQL mode. Paste one query at a time > Run (or Shift+Enter). Time range defaults to Last 24 hours; if the picker and a where clause both set a range, the union applies, so set the picker wide enough. The record count shows at lower right. Usage Quantity is in MB."
+          },
+          {
+            "portal": "Portal: For AzureActivity, send the Activity log to the workspace: Monitor > Activity log > Export Activity Logs (opens a diagnostic setting) > choose your workspace > Save. Data reaches the AzureActivity table typically 3 to 20 minutes later. Use case-insensitive comparisons on it. Heartbeat has rows only if an agent reports, and Learn does not confirm that Heartbeat or Perf rows appear, so an empty result can be normal; check the current portal."
           }
         ]
       },
@@ -2002,11 +2193,26 @@
             "cmd": "az monitor action-group create -g rg-az104-lab12 -n lab-ag --short-name labag --action email labmail <your-lab-email>"
           },
           {
+            "portal": "Portal: Monitor > Alerts > Action groups > Create. Basics: Subscription, Resource group rg-az104-lab12, Region (Global or a region), Action group name lab-ag, Display name labag. Next: Notifications: Notification type Email (the exact dropdown label is unconfirmed, check the current portal), name labmail, your lab email, OK. Review + create > Create. Verify the email within 30 minutes of saving or select Resend. To test, select lab-ag > Test."
+          },
+          {
             "cmd": "az monitor metrics alert create -n lab-cpu -g rg-az104-lab12 --scopes <vm-resource-id> --condition \"avg Percentage CPU > 90\" --window-size 5m --evaluation-frequency 1m --action <action-group-id>"
+          },
+          {
+            "portal": "Portal: Monitor > Alerts > + Create > Alert rule (or VM > Alerts > + Create > Alert rule, which presets the scope). Select a resource pane > vm-lab12 > Apply. Condition tab > Signal name > Percentage CPU (popular signals or See all signals; Learn does not name it). Threshold Static, Aggregation type Average, Operator Greater than, Threshold value 90. Lookback period 5 minutes; the lab wants a check every 1 minute, but Learn names only 5 minutes, check the current portal. Done."
+          },
+          {
+            "portal": "Portal: Actions tab > pick lab-ag. Details: Subscription, Resource group rg-az104-lab12, Severity, Alert rule name lab-cpu > Review + create > Create. Metrics take 10 to 15 minutes to be available after the VM is created, and a metric rule name cannot change afterwards."
           },
           "The log alert below is adapted from a Learn example, so test it. (Its query uses Heartbeat, so it stays silent unless the agent reports; that is the silent-alert break.)",
           {
             "cmd": "az monitor scheduled-query create -g rg-az104-lab12 -n lab-log --scopes <workspace-resource-id> --condition \"count 'Q1' > 0\" --condition-query Q1=\"Heartbeat | where TimeGenerated > ago(5m)\" --window-size 5m --evaluation-frequency 5m --action-groups <action-group-id>"
+          },
+          {
+            "portal": "Portal: Monitor > Alerts > + Create > Alert rule, with the scope set to your workspace. Condition: Signal name > Custom log search > in the Logs pane enter Heartbeat | where TimeGenerated > ago(5m) > Run > Continue Editing Alert. Measurement: Measure Table rows, Aggregation type Count; Alert logic: Threshold greater than 0, evaluate every 5 minutes with a 5 minute window. Learn gives this setup for a similar example only, so check the current portal."
+          },
+          {
+            "portal": "Portal: Actions tab > pick lab-ag. Details: resource group rg-az104-lab12, alert rule name lab-log, plus Region and Identity (None, system-assigned or user-assigned managed identity) > Review + create > Create. The query reads Heartbeat, so the alert stays silent unless an agent reports; do not expect it to fire."
           }
         ]
       },
@@ -2016,6 +2222,9 @@
           "An alert processing rule changes what happens to alerts that fire, for example it can suppress notifications during maintenance. Portal: Monitor > Alerts > Alert processing rules > Create > Scope (rg-az104-lab12) > Rule settings: Suppress notifications > Scheduling: one-time window > Create. Allow about 30 minutes for a new rule to take effect; suppressed alerts still appear in the alert list. For the CLI, read the help:",
           {
             "cmd": "az monitor alert-processing-rule create -h"
+          },
+          {
+            "portal": "Portal: Monitor > Alerts > Alert processing rules > Create. Scope tab: choose the resource group rg-az104-lab12. Rule settings tab: Suppress notifications. Scheduling tab: On a specific time (one-time window); the option names are only partly confirmed, check the current portal. Details tab: name, where to store it, description > Review + create. Allow up to 30 minutes to take effect; suppressed alerts still show in the alert list, and suppression wins over Apply action group."
           }
         ]
       },
@@ -2035,8 +2244,29 @@
           {
             "cmd": "az backup job list -g rg-az104-lab12-vault --vault-name <vault-name> --output table"
           },
+          {
+            "portal": "Portal: Resiliency > Vault pane > + Vault > Recovery Services vault > Continue. Subscription, Resource group rg-az104-lab12-vault, Vault name (2 to 50 characters, starts with a letter, letters, numbers and hyphens), Region East US 2 (it must match the VM) > Review + create > Create."
+          },
+          {
+            "portal": "Portal: Resiliency > + Configure protection: Resource managed by Azure, Datasource type Azure virtual machines, Solution Azure Backup > Continue. Start: Configure Backup: choose your vault > Continue. In the Configure backup pane pick policy sub type Standard (once a day, 30-day retention, per Learn); the name DefaultPolicy is not on that page, check the current portal. Virtual Machines > Add > vm-lab12 > OK > Enable backup. Backup needs no explicit outbound connectivity, so no public IP is fine."
+          },
+          {
+            "portal": "Portal: Resiliency > Protection Inventory > Protected items > filter Datasource type to Virtual machines > more icon > Details; on the item more icon > Backup Now > choose the retain-until date > OK. Older route: vault > Backup items > Azure Virtual Machine > vm-lab12 > Backup Now > Retain Backup Till > OK."
+          },
+          {
+            "portal": "Portal: Vault > Monitoring > Backup Jobs, or Resiliency > Monitoring + Reporting > Jobs. A backup job shows the subtasks Snapshot and Transfer data to vault. Backup also creates a separate resource group that holds the restore point collection; watch for it at clean-up."
+          },
           "The first backup can take about 20 minutes and shows Warning (Initial backup pending) until done. Restore with the portal: vault > Backup items > the VM > Restore VM > Create new, Restore disks or Replace existing.",
-          "Optional file recovery: VM > Backup > File Recovery > pick a restore point > Download Executable (Windows) or Script (Linux) > copy the password > run it on a compatible OS > copy the files > Unmount disks. The script is valid for 12 hours."
+          {
+            "portal": "Portal: Resiliency > Recover > Datasource type Azure virtual machines > Protected item Select > vm-lab12 > Select > Continue. In the Restore Virtual Machine pane: Restore point > Select > pick one > OK, then Create new or Replace existing. To leave the original alone, choose Create new with a new Virtual machine name, or Restore type Restore disks. The path VM > Operations > Backup > Restore VM is not confirmed, check the current portal."
+          },
+          {
+            "portal": "Portal: A new VM also asks for Resource group, Virtual network, Subnet and Staging Location; Restore disks asks for Resource group and Staging location. The staging account must be in the vault's region. Use Replace existing only after Transfer Data to Vault has completed. The restore job appears under Backup Jobs. An Ubuntu VM with cloud-init blocks the password after restore, so use SSH keys."
+          },
+          "Optional file recovery: VM > Backup > File Recovery > pick a restore point > Download Executable (Windows) or Script (Linux) > copy the password > run it on a compatible OS > copy the files > Unmount disks. The script is valid for 12 hours.",
+          {
+            "portal": "Portal: VM > Backup > File Recovery > Select restore point > Select. Linux: Download Script; Windows: Download Executable; copy the password with the copy button. Run it as root on a separate machine with direct internet access (Python 2.6.6+, bash 4+, open-iscsi and lshw; the script offers to install), not on vm-lab12: whether that VM has outbound access is not confirmed, check the current portal. Afterwards File Recovery > Unmount Disks. The script is valid 12 hours."
+          }
         ]
       }
     ],
@@ -2049,42 +2279,50 @@
       {
         "sym": "A metric alert never fires.",
         "cause": "Wrong scope or type (several scopes must be the same type and region), or the threshold or window never matches.",
-        "fix": "Check the scope with az monitor metrics alert show, and az monitor metrics list-definitions for the right metric name."
+        "fix": "Check the scope with az monitor metrics alert show, and az monitor metrics list-definitions for the right metric name.",
+        "portal": "Portal: To cause it, create the alert with a threshold or scope the VM never meets, such as Average Percentage CPU > 90 on an idle VM. To diagnose, open the alert rule (Monitor > Alerts; the rule list location is not confirmed, check the current portal) and check the scope, the signal, the threshold and the lookback. Pick the signal from the Signal name list (popular signals or See all signals), which shows the valid names. Metrics take 10 to 15 minutes after the VM is created. Fix: correct the rule; the name cannot change."
       },
       {
         "sym": "The alert fires but no email arrives.",
         "cause": "The action group is disabled (enabled=false), the email receiver is unverified (OTP not confirmed within 30 minutes), or an alert processing rule suppresses notifications (up to 30 minutes delay).",
-        "fix": "az monitor action-group show; az monitor action-group update --enabled true; resend the OTP; use the Test button; review processing rules."
+        "fix": "az monitor action-group show; az monitor action-group update --enabled true; resend the OTP; use the Test button; review processing rules.",
+        "portal": "Portal: To diagnose, Monitor > Alerts > Action groups > lab-ag. If the email shows unverified, select Resend and verify within 30 minutes. Select Test to send a test notification. Then Monitor > Alerts > Alert processing rules and review any rule that suppresses notifications (up to 30 minutes delay). A disabled action group: where the portal shows it is not confirmed, check the current portal. To cause it, leave the email unverified or add a suppression rule."
       },
       {
         "sym": "A log alert is silent after the daily cap is reached.",
         "cause": "When the daily cap is hit, billable ingestion stops, so no new data arrives. A portal banner and an event in the Operation table show it.",
-        "fix": "Run the query _LogOperation | where Category =~ \"Ingestion\" | where Detail contains \"OverQuota\", then raise or remove the cap."
+        "fix": "Run the query _LogOperation | where Category =~ \"Ingestion\" | where Detail contains \"OverQuota\", then raise or remove the cap.",
+        "portal": "Portal: To cause it, workspace > Settings > Usage and estimated costs > Daily Cap > On with a very small GB per day limit. To diagnose, Monitor > Logs (workspace scope) and run the _LogOperation query given in the Fix text of this item. To fix, set Daily Cap to Off or raise the limit > OK. The cap is not exact, and a portal banner for it is not confirmed, check the current portal."
       },
       {
         "sym": "A diagnostic setting produces no data.",
         "cause": "The destination storage account is in another region, is Premium, or its firewall blocks trusted Microsoft services; data can take up to 90 minutes and a table appears only when the first record arrives.",
-        "fix": "Check the destination's region and type, wait 90 minutes then 24 hours, and toggle the setting off and on."
+        "fix": "Check the destination's region and type, wait 90 minutes then 24 hours, and toggle the setting off and on.",
+        "portal": "Portal: To diagnose, VM > Monitoring > Diagnostic settings and open lab-diag: check the destination workspace and its region. Data can take up to 90 minutes, and the table appears when the first record arrives; Learn's screenshots use a key vault, so check the current portal for the VM view. To fix, delete the setting and add it again (an on/off toggle is not confirmed, check the current portal). To cause it, pick a destination in another region where the wizard allows."
       },
       {
         "sym": "Vault delete fails: Vault cannot be deleted as there are existing resources within the vault. Please ensure there are no backup items, protected servers, or backup management servers associated with this vault. Unregister the following containers associated with this vault before proceeding for deletion.",
         "cause": "Backup items still exist in the vault.",
-        "fix": "Follow the clean-up order below: stop protection and delete backup data first."
+        "fix": "Follow the clean-up order below: stop protection and delete backup data first.",
+        "portal": "Portal: To cause it, Vault > Overview > Delete while the VM is still protected; the error appears. To fix, Vault > Backup items > Azure Virtual Machine > vm-lab12 > Stop backup > Delete Backup Data; type the item name (case sensitive), pick a reason > Stop backup. Then clear other blockers: MARS/MABS/DPM servers, Backup Infrastructure > Storage Accounts, private endpoints under Settings > Networking > Private access, multi-user authorization, Site Recovery items. Then Vault > Overview > Delete > Yes."
       },
       {
         "sym": "Vault delete fails: Recovery Services vault cannot be deleted as there are backup items in soft deleted state in the vault. The soft deleted items are permanently deleted after 14 days of delete operation. (the text may not match newer vault soft-delete behaviour)",
         "cause": "Deleted backup data is kept in a soft-deleted state and still counts as backup items. It is purged after 14 days by default (14 to 180 if you raised the retention before deleting).",
-        "fix": "Undelete the soft-deleted items, disable soft delete (portal: the vault's Properties > Security Settings), and delete the backup data again; otherwise wait for the 14 days to pass. Deleting the resource group that holds the vault fails while this is outstanding, which is why the vault has its own group and the VM group still deletes. The first 14 days of soft-deleted storage are free."
+        "fix": "Undelete the soft-deleted items, disable soft delete (portal: the vault's Properties > Security Settings), and delete the backup data again; otherwise wait for the 14 days to pass. Deleting the resource group that holds the vault fails while this is outstanding, which is why the vault has its own group and the VM group still deletes. The first 14 days of soft-deleted storage are free.",
+        "portal": "Portal: To see it, delete the backup data (Backup items > the VM > Stop backup > Delete Backup Data). The item shows soft-deleted with a red icon for 14 days (default; 14 to 180); Undelete returns it to Stop protection with retain data. The first 14 days cost nothing. Learn pages conflict: one says disable soft delete first, another says the portal cannot disable it, and a vault holding only soft-deleted items may itself only be soft-deleted. Check the current portal. Safe plan: wait 14 days or delete the vault."
       },
       {
         "sym": "Backups fail after a file recovery (UserErrorUnableToOpenMount).",
         "cause": "The file recovery session was left open with disks mounted.",
-        "fix": "Click Unmount disks in the portal, or run the script with the clean parameter on Linux."
+        "fix": "Click Unmount disks in the portal, or run the script with the clean parameter on Linux.",
+        "portal": "Portal: To cause it, start File Recovery (VM > Backup > File Recovery > Select restore point > Download Script) and leave the disks mounted. To fix, VM > Backup > File Recovery > Unmount Disks. On Linux the script can also be run with the clean parameter. The error code UserErrorUnableToOpenMount is not confirmed in the portal text, check the current portal."
       },
       {
         "sym": "The backup never starts, or the VM is not listed.",
         "cause": "The VM and vault are in different regions, or the VM agent is missing on a custom image.",
-        "fix": "Check the VM region against the vault region and install the VM agent."
+        "fix": "Check the VM region against the vault region and install the VM agent.",
+        "portal": "Portal: To diagnose, compare the VM Overview region with the vault region; both must be East US 2. In Resiliency > + Configure protection, the Select virtual machines list may not offer a VM in another region; that is not confirmed, check the current portal. The backup extension installs automatically. Where the portal shows a missing VM agent on a custom image is not confirmed, check the current portal. To cause it, create the vault in a different region."
       }
     ],
     "cleanup": [
