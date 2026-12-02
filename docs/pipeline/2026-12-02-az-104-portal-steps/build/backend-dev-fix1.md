@@ -8,7 +8,7 @@ Rule in both renderers: if the text starts with "Portal:" or "No portal route" (
 
 - exam_apps/az-104/source/app.html: new helper `portalHtml(text)` (regex `/^(?:Portal:|No portal route:?)/`; bold label via esc, rest via esc). Step line (`stepLi`) and break-it line (`labView`) now call it instead of adding `<b>Portal:</b>`.
 - docs/study/az-104/make_docs.py: new constant `PORTAL_LABEL_PATTERN = re.compile(r"Portal:|No portal route:?")`; `add_portal` makes a matched label a bold run and sends the remainder through `add_inline`, else adds the bold "Portal: " run as before. Docstring updated.
-- exam_apps/az-104/index.html and docs/study/az-104/labs.docx rebuilt/regenerated. study-plan.docx hash before and after: 35ddccfcee858be596b1aa548aa68a77d04b3295 (unchanged).
+- exam_apps/az-104/index.html and docs/study/az-104/labs.docx rebuilt/regenerated. study-plan.docx hash before and after: 35ddccfcee858be5 (unchanged).
 
 Tests (tests/az104-portal.test.mjs; tests/az104-portal-qc.test.mjs needed no change, its `<b>Portal:</b> ` prefix assertions still hold and passed):
 - label-less text gets one "Portal:" label (step and break-it line);
