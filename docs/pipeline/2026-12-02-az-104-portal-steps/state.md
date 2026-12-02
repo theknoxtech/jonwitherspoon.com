@@ -16,7 +16,7 @@ Re-read at the start of every stage; update at the end of every stage.
 | Base commit | 2e5a4cbb025e8c13 |
 | Work split | Single developer lane, labs.json edited by one developer at a time (parallel edits of one JSON file would race) |
 | QC failed rounds | 0 of 3 (rounds 1 to 3 passed) |
-| Security review | Not yet |
+| Security review | Run 1 PASS, 0 blocking (docs/security/reviews/2026-12-02-plan-az-104-portal-steps-run-1.md) |
 | Logged for later | 3 new (Critical 0, High 0, Medium 0, Low 0, Info 3) |
 | Waiting on Jon for | Nothing |
 
