@@ -32,9 +32,15 @@
           {
             "cmd": "az account set -h"
           },
+          {
+            "portal": "Portal: Select the Settings icon > Directories + subscriptions to see which directory and subscriptions the portal shows, and use that filter to show only your lab subscription. The exact wording of the subscription filter is not confirmed, check the current portal."
+          },
           "A resource group is a folder that holds the pieces of one project. Every lab uses one group named rg-az104-labNN (NN is the lab number) so you can delete the whole lab in one go. Lab 0 uses rg-az104-lab00 and the region East US 2 (Bastion Developer, used later, is not offered in East US). Portal: Resource groups > Create. CLI:",
           {
             "cmd": "az group create --name rg-az104-lab00 --location eastus2"
+          },
+          {
+            "portal": "Portal: Resource groups > Create. Choose the Subscription, set Resource group name to rg-az104-lab00 and Region to East US 2. Review + create > Create. The notification offers Go to resource group."
           },
           "PowerShell users: run Get-Help New-AzResourceGroup -Examples and create the same group.",
           "Cost check: budgets only notify you. They do not stop anything from running, and they are evaluated about every 24 hours, so an alert can arrive about a day late. Auto-shutdown on every VM is the real guard, so set it up in this lab."
@@ -61,13 +67,28 @@
           {
             "cmd": "az network vnet subnet update --resource-group rg-az104-lab00 --vnet-name vnet00 --name snet-vm --default-outbound true"
           },
+          {
+            "portal": "Portal: Virtual networks > + Create. Basics: resource group rg-az104-lab00, Name vnet00, Region East US 2. Next twice to IP addresses: set the VNet address space 10.0.0.0/16, then edit the default subnet: name snet-vm, starting address 10.0.1.0, subnet size /24. Review + create > Create. You should see the VNet and subnet ranges listed."
+          },
+          {
+            "portal": "Portal: Subnet outbound access runs the opposite way to the CLI flag. Virtual networks > vnet00 > Subnets > select snet-vm > Default outbound access > Save. The intent: the subnet must be able to reach the internet outbound, so do not make it a private subnet and leave Default outbound access enabled. The exact label and value that enable outbound are unconfirmed, check the current portal. A VM that already exists must be stopped (deallocated) after a change."
+          },
           "Create a small Linux VM with no public IP address and a generated SSH key (no password to leak). By default az vm create opens port 22 (Linux) or 3389 (Windows) to any source. Here --nsg-rule NONE keeps the network security group closed and the empty --public-ip-address means no public IP (in PowerShell write '\"\"' for the empty value). Use this form for every VM in every lab. If a flag is rejected, run az vm create -h and check the spelling.",
           {
             "cmd": "az vm create --resource-group rg-az104-lab00 --name vm-lab00 --image Ubuntu2204 --size Standard_B2s --vnet-name vnet00 --subnet snet-vm --nsg-rule NONE --public-ip-address \"\" --generate-ssh-keys"
           },
+          {
+            "portal": "Portal: Virtual machines > Create > Azure virtual machine. Basics: resource group rg-az104-lab00, name vm-lab00, Region East US 2, Availability No infrastructure redundancy required, Security type Standard, Image Ubuntu Server 22.04 LTS - Gen2, Size Standard_B2s. Authentication type SSH public key, username azureuser, SSH public key source Generate new key pair, and a Key pair name. Public inbound ports: None (the Learn quickstart opens 22 and 80, do not copy that)."
+          },
+          {
+            "portal": "Portal: On the Networking tab choose virtual network vnet00, subnet snet-vm and Public IP None. For the NIC network security group choose None; that option is unconfirmed (Learn shows Advanced with a new NSG), check the current portal, and never add an allow rule for 22 or 3389. Review + create > Create > Download private key and create resource, and keep the .pem file private."
+          },
           "Turn on auto-shutdown. Portal: the VM > Operations > Auto-shutdown > On > choose a time (the default time zone is UTC) > optional notice > Save. CLI:",
           {
             "cmd": "az vm auto-shutdown --resource-group rg-az104-lab00 --name vm-lab00 --time 18:00"
+          },
+          {
+            "portal": "Portal: Virtual machines > vm-lab00 > Operations > Auto-shutdown. Turn it On, set the time to 18:00 and check the Time zone (the default is UTC). Optionally turn on Send notification before shutdown (an email or webhook URL). Save."
           },
           "If the command says the Microsoft.DevTestLab provider is not registered, register it (az provider register --namespace Microsoft.DevTestLab) and run it again."
         ]
@@ -83,22 +104,26 @@
       {
         "sym": "The resource group will not delete. The error says a scope is locked.",
         "cause": "A CanNotDelete or ReadOnly lock exists on the group or something in it. To try it: az lock create --name LockGroup --lock-type CanNotDelete --resource-group rg-az104-lab00, then try to delete the group. The exact error text is not verified, so read yours.",
-        "fix": "Diagnose: az lock list -g rg-az104-lab00. Fix: az lock delete --ids <lock-id>, then delete the group again."
+        "fix": "Diagnose: az lock list -g rg-az104-lab00. Fix: az lock delete --ids <lock-id>, then delete the group again.",
+        "portal": "Portal: To cause it, Resource groups > rg-az104-lab00 > Settings > Locks > Add, name LockGroup, Lock type Delete, then try Delete resource group and read your error (the text is not verified). To fix it, open Locks (Resource locks at subscription level), select the lock > Delete, then Delete resource group, type rg-az104-lab00 in Enter resource group name to confirm deletion > Delete. A Delete lock on any resource inside blocks it too."
       },
       {
         "sym": "You waited an hour and no budget alert email arrived.",
         "cause": "Budgets are evaluated about every 24 hours and cost data arrives 8 to 24 hours late, so an alert can never appear in a one-hour lab. The email may also be in spam, or the subscription is new and Cost Management is not ready yet (up to 48 hours).",
-        "fix": "Wait a day, check spam and your safe senders list, and rely on auto-shutdown and deleting the group, not on the alert."
+        "fix": "Wait a day, check spam and your safe senders list, and rely on auto-shutdown and deleting the group, not on the alert.",
+        "portal": "No portal route: waiting a day and checking spam or safe senders happen outside the portal."
       },
       {
         "sym": "The VM is stopped but the bill keeps growing.",
         "cause": "Deallocating a VM stops compute billing, but its disk (and any public IP) still bills.",
-        "fix": "Delete the whole resource group at the end of every lab, not just stop the VM."
+        "fix": "Delete the whole resource group at the end of every lab, not just stop the VM.",
+        "portal": "Portal: Delete the whole group, not just the VM: Resource groups > rg-az104-lab00 > Delete resource group > type the name in Enter resource group name to confirm deletion > Delete."
       },
       {
         "sym": "VM deployment fails with a quota error.",
         "cause": "A new subscription has a low regional vCPU limit for the B-series family.",
-        "fix": "Run az vm list-usage --location eastus2 -o table, pick a smaller size or another region, or request an increase under Subscription > Usage + quotas."
+        "fix": "Run az vm list-usage --location eastus2 -o table, pick a smaller size or another region, or request an increase under Subscription > Usage + quotas.",
+        "portal": "Portal: Subscriptions > your subscription > Usage + quotas (or search Quotas > My quotas > Compute). Read Total Regional vCPUs and Standard B Family vCPUs; the exact family label and the East US 2 filter are not confirmed, check the current portal. Quota counts deallocated cores too. Pick a smaller size or other region when creating the VM, or request an increase from the quota page (check the current portal for the button)."
       }
     ],
     "cleanup": [
@@ -140,10 +165,16 @@
           {
             "cmd": "Get-AzContext"
           },
+          {
+            "portal": "Portal: Search Subscriptions > Subscriptions. Confirm the subscription name and the Subscription ID (select the name to open the Essentials page). If a subscription is missing, select the Settings icon > Directories + subscriptions. The \"Subscription equals all\" filter wording is not confirmed, check the current portal."
+          },
           "Read the name that comes back. Is this your lab subscription?",
           "Entra users and groups live in the tenant, not in a resource group. Create rg-az104-lab01 anyway so every lab follows the same pattern. Portal: Resource groups > Create, region East US 2.",
           {
             "cmd": "az group create --name rg-az104-lab01 --location eastus2"
+          },
+          {
+            "portal": "Portal: Resource groups > Create. Choose the Subscription, set Resource group name to rg-az104-lab01 and Region to East US 2. Review + create > Create. The notification offers Go to resource group."
           },
           "Cost check: budgets only notify and are evaluated about every 24 hours, so an alert can arrive about a day late. This lab has no VM, so there is nothing to auto-shut-down, but still delete everything at the end."
         ]
@@ -158,9 +189,15 @@
           {
             "cmd": "az ad user create -h"
           },
+          {
+            "portal": "Portal: Entra admin center > Entra ID > Users > New user > Create new user. Basics: User principal name and domain, Display name Lab User, Auto-generate password (checked by default), Account enabled. On the Properties tab, Settings holds the global location (usage location); Learn does not use the label Usage location here, check the current portal. Review + create > Create. Needs the User Administrator role."
+          },
           "Find the user's object ID, which later commands need:",
           {
             "cmd": "az ad user show --id \"<user-principal-name>\" --query id -o tsv"
+          },
+          {
+            "portal": "Portal: Entra ID > Users > select Lab User. The object ID is on the user page; the exact spot is not confirmed, check the current portal."
           }
         ]
       },
@@ -178,6 +215,12 @@
           },
           {
             "cmd": "az ad group show --group \"SSPR-Test-Group\" --query id -o tsv"
+          },
+          {
+            "portal": "Portal: Entra ID > Groups > All groups > New group. Group type Security, Group name SSPR-Test-Group, Membership type Assigned. Under Owners and Members select Lab User > Select > Create."
+          },
+          {
+            "portal": "Portal: To add a member later, open the group > Members (or Owners) > + Add > Select. The group object ID is shown on the group page; the exact spot is not confirmed, check the current portal."
           },
           "Optional (needs the P1 trial): make a second group with membership type Dynamic User. The rule builder allows 5 expressions, and a dynamic group holds users or devices, not both."
         ]
@@ -202,17 +245,20 @@
       {
         "sym": "Lab User is not offered a password reset, or the group does not list the user.",
         "cause": "The user is not a member of the selected group, SSPR is set to None, or the user has no licence that includes reset. To try it: remove Lab User from SSPR-Test-Group.",
-        "fix": "Diagnose: Password reset > Properties and the group's Members page. Fix: add the user to the group, set SSPR to Selected, and assign a P1 or P2 trial licence."
+        "fix": "Diagnose: Password reset > Properties and the group's Members page. Fix: add the user to the group, set SSPR to Selected, and assign a P1 or P2 trial licence.",
+        "portal": "Portal: To cause it, open Entra ID > Groups > SSPR-Test-Group > Members and remove Lab User (the button name is not confirmed, check the current portal). To diagnose, check Entra ID > Password reset > Properties (Self service password reset enabled = Selected, and the right group). To fix, set it to Selected, then on the group use Members > + Add > Select to add the user. Cloud-user reset needs an Entra ID P1 or P2 licence."
       },
       {
         "sym": "A licence assigned through a group shows the error Usage location isn't allowed.",
         "cause": "The user has no usage location, or an unsupported one. Users with no usage location inherit the tenant location.",
-        "fix": "Set a supported usage location on the user, then choose Reprocess on the group. Other error types are not enough licences and conflicting service plans."
+        "fix": "Set a supported usage location on the user, then choose Reprocess on the group. Other error types are not enough licences and conflicting service plans.",
+        "portal": "Portal: Set the location on the user (Entra ID > Users > Lab User > Properties tab > Settings; Learn does not use the label Usage location, check the current portal). Reprocess path: Microsoft 365 admin center > Billing > Licenses > the product > Errors & Issues > the group or user > Reprocess (up to 20 users at a time). The Group > Licenses > Reprocess path is unconfirmed, check the current portal."
       },
       {
         "sym": "The Password reset page offers SSPR but the reset step asks for a licence you do not have.",
         "cause": "Cloud-only reset needs Entra ID P1 or P2 or Microsoft 365 Business Standard or Premium. Cloud-only password change is free.",
-        "fix": "Start the P1 or P2 trial, or accept that only password change works on a free tenant."
+        "fix": "Start the P1 or P2 trial, or accept that only password change works on a free tenant.",
+        "portal": "Portal: Entra ID > Password reset > Properties shows the setting. Cloud-user reset needs Entra ID P1 or P2 or Microsoft 365 Business Standard or Premium; the free tier gets password change only. Where to start the trial, and any trial note, check the current portal."
       }
     ],
     "cleanup": [
@@ -256,10 +302,16 @@
           {
             "cmd": "Get-AzContext"
           },
+          {
+            "portal": "Portal: Search Subscriptions > Subscriptions. Confirm the subscription name and the Subscription ID (select the name to open the Essentials page). If a subscription is missing, select the Settings icon > Directories + subscriptions. The \"Subscription equals all\" filter wording is not confirmed, check the current portal."
+          },
           "Read the name that comes back. Is this your lab subscription?",
           "Create the resource group rg-az104-lab02 in East US 2 (Portal: Resource groups > Create).",
           {
             "cmd": "az group create --name rg-az104-lab02 --location eastus2"
+          },
+          {
+            "portal": "Portal: Resource groups > Create. Choose the Subscription, set Resource group name to rg-az104-lab02 and Region to East US 2. Review + create > Create. The notification offers Go to resource group."
           },
           "Cost check: budgets only notify and are evaluated about every 24 hours, so an alert can arrive about a day late. This lab creates no VM, so there is no auto-shutdown to set."
         ]
@@ -274,6 +326,12 @@
           },
           {
             "cmd": "az role assignment list --resource-group rg-az104-lab02 -o table"
+          },
+          {
+            "portal": "Portal: Resource groups > rg-az104-lab02 > Access control (IAM) > Add > Add role assignment. Role tab: Job function roles > Reader > Next. Members tab: User, group, or service principal > Select members > Lab User > Select > Next > Review + assign."
+          },
+          {
+            "portal": "Portal: To list assignments, open Access control (IAM) > Role assignments. Lab User should appear with Reader. In a tenant with Entra ID P2 you may also see an Assignment type tab (Active, Permanent)."
           }
         ]
       },
@@ -288,9 +346,18 @@
           {
             "cmd": "az role definition list --custom-role-only true --query '[].{roleName:roleName}'"
           },
+          {
+            "portal": "Portal: rg-az104-lab02 > Access control (IAM) > Add > Add custom role. Baseline permissions: Start from JSON, using the role.json from the step above. Basics: Custom role name and Description. Review + create > Create. How the file is chosen is not confirmed, check the current portal. The Learn portal article shows only a Billing Reader Plus example, so copy the Virtual Machine Operator example from the CLI article as the step above says; do not write your own action list."
+          },
+          {
+            "portal": "Portal: The role can take a few minutes to appear; select Refresh. To see custom roles, open Access control (IAM) > Roles and filter Type to CustomRole."
+          },
           "Assign it the same way as the built-in role, using your custom role's name:",
           {
             "cmd": "az role assignment create --assignee \"<lab-user-sign-in-name>\" --role \"<custom-role-name>\" --scope \"/subscriptions/<your-subscription-id>/resourceGroups/rg-az104-lab02\""
+          },
+          {
+            "portal": "Portal: Access control (IAM) > Add > Add role assignment. On the Role tab filter Type to CustomRole and pick your role > Next. Members tab: User, group, or service principal > Select members > Lab User > Select > Next > Review + assign."
           }
         ]
       },
@@ -304,6 +371,9 @@
           "Lab User has only Reader here, so changing the group must be refused. Try a harmless change, adding a tag to the group (Portal: rg-az104-lab02 > Tags, then try to save a tag):",
           {
             "cmd": "az tag update --resource-id \"/subscriptions/<your-subscription-id>/resourceGroups/rg-az104-lab02\" --operations Merge --tags env=lab"
+          },
+          {
+            "portal": "Portal: In the private window signed in as Lab User, open rg-az104-lab02 > Tags (or Add tags on the overview). Enter name env and value lab > Save. Expect an authorization failure because Reader cannot write tags. Learn does not publish the exact error text, check the current portal."
           },
           "If a role change does not seem to apply, wait a few minutes and try again.",
           "When you finish, sign back in as yourself (az logout, then az login)."
@@ -319,22 +389,26 @@
       {
         "sym": "Creating a role assignment fails because you are not allowed to write role assignments.",
         "cause": "Your account lacks Microsoft.Authorization/roleAssignments/write. Exact error wording is not verified, so read yours.",
-        "fix": "Sign in as Owner, User Access Administrator or Role Based Access Control Administrator, then repeat the assignment."
+        "fix": "Sign in as Owner, User Access Administrator or Role Based Access Control Administrator, then repeat the assignment.",
+        "portal": "Portal: To diagnose, open Access control (IAM) > Check access tab > View my access to see your own roles. You need Owner, User Access Administrator or Role Based Access Control Administrator. Exact error wording is not verified, check the current portal. To fix, sign in as one of those and repeat Add > Add role assignment."
       },
       {
         "sym": "Creating a custom role fails with RoleDefinitionLimitExceeded, or deleting one fails with: There are existing role assignments referencing role (code: RoleDefinitionHasAssignments).",
         "cause": "A tenant allows 5,000 custom roles, and a role that is still assigned cannot be deleted.",
-        "fix": "Remove every assignment of the role (az role assignment delete -h), then delete the role. Delete unused custom roles if you hit the limit."
+        "fix": "Remove every assignment of the role (az role assignment delete -h), then delete the role. Delete unused custom roles if you hit the limit.",
+        "portal": "Portal: To fix, remove every assignment first: Access control (IAM) > Role assignments > tick the row > Remove > Yes (for an inherited one, go to the scope where it is assigned using the link by (Inherited)). Then Roles tab > the ... menu on the custom role > Delete, allowing a few minutes. The exact error text is not confirmed, check the current portal. Delete unused custom roles the same way."
       },
       {
         "sym": "Lab User is not denied: the tag change you expected to fail goes through.",
         "cause": "You may still be signed in as yourself (check az account show). Otherwise RBAC is additive. A broader role elsewhere (for example Contributor at subscription scope) cancels the denial; a deny assignment would be checked first.",
-        "fix": "Run az role assignment list --assignee \"<lab-user-sign-in-name>\" --all -o table, remove the broader assignment, and test again."
+        "fix": "Run az role assignment list --assignee \"<lab-user-sign-in-name>\" --all -o table, remove the broader assignment, and test again.",
+        "portal": "Portal: To diagnose, open Access control (IAM) > Check access tab > Check access > User, group, or service principal > search for Lab User > select. It shows roles and deny assignments, inherited ones too (not child scopes). To fix, Role assignments > tick the broader row > Remove > Yes, going to the scope where an inherited one is assigned."
       },
       {
         "sym": "Lab User gets an authorization error for an action your custom role should allow.",
         "cause": "The action is missing from the role's Actions list.",
-        "fix": "Add the action to Actions in role.json and run az role definition update -h to see how to update the role, then retry."
+        "fix": "Add the action to Actions in role.json and run az role definition update -h to see how to update the role, then retry.",
+        "portal": "Portal: Open Access control (IAM) > Roles tab and find the custom role. How to edit an existing role is not confirmed, check the current portal. To add the action, use Permissions > Add permissions > Search for a permission > the provider card > tick the action > Add, then Review + create. Select Refresh and wait a few minutes before retrying."
       }
     ],
     "cleanup": [
@@ -377,6 +451,9 @@
           {
             "cmd": "Get-AzContext"
           },
+          {
+            "portal": "Portal: Search Subscriptions > Subscriptions. Confirm the subscription name and the Subscription ID (select the name to open the Essentials page). If a subscription is missing, select the Settings icon > Directories + subscriptions. The \"Subscription equals all\" filter wording is not confirmed, check the current portal."
+          },
           "Read the name that comes back. Is this your lab subscription?",
           "Create the resource group rg-az104-lab03 in East US 2 (Portal: Resource groups > Create).",
           {
@@ -384,6 +461,12 @@
           },
           {
             "cmd": "az provider register --namespace Microsoft.PolicyInsights"
+          },
+          {
+            "portal": "Portal: Resource groups > Create. Choose the Subscription, set Resource group name to rg-az104-lab03 and Region to East US 2. Review + create > Create. The notification offers Go to resource group."
+          },
+          {
+            "portal": "Portal: Subscriptions > your subscription > Resource providers > Microsoft.PolicyInsights > Register. This click path is not confirmed, check the current portal."
           },
           "Cost check: budgets only notify and are evaluated about every 24 hours, so an alert can arrive about a day late. This lab creates no VM, so there is no auto-shutdown to set."
         ]
@@ -401,9 +484,18 @@
           {
             "cmd": "az policy assignment create --name audit-vm-managed-disks --display-name \"Audit VM managed disks\" --scope $rgid --policy $definition"
           },
+          {
+            "portal": "Portal: Policy > Authoring > Assignments > Assign policy. Basics: Scope (ellipsis > your subscription and rg-az104-lab03 > Select), leave Exclusions blank, Policy definition (ellipsis, search Audit VMs that do not use managed disks, Add), Assignment name (the default is fine, or Audit VM managed disks), Policy enforcement Enabled."
+          },
+          {
+            "portal": "Portal: Next through Parameters (there are none) and Remediation (leave Create a Managed Identity unticked). Under Non-compliance messages enter one. Review + create > Create."
+          },
           "A new assignment takes about 5 minutes to apply. Then check compliance (use the assignment's resource ID):",
           {
             "cmd": "az policy state list --resource <assignment-id> --filter \"(isCompliant eq false)\""
+          },
+          {
+            "portal": "Portal: Policy > Compliance. The assignment appears after a delay (about five minutes). Compliance state shows Compliant or Non-compliant; select the assignment name > Resource compliance tab for the list. A normal portal-created VM uses managed disks, so it shows Compliant: that is expected and you will not see a non-compliant resource."
           }
         ]
       },
@@ -414,6 +506,12 @@
           "Wait about 5 minutes, then try to make a storage account in a different region. It must be refused before anything is created (pick a unique lowercase name):",
           {
             "cmd": "az storage account create -n <storage-account-name> -g rg-az104-lab03 -l westus --sku Standard_ZRS"
+          },
+          {
+            "portal": "Portal: The assignment uses the same wizard as the audit policy. The Parameters tab should offer an Allowed locations list where you pick only East US 2; that step is unconfirmed for this single policy, check the current portal. The built-in effect is Deny. Wait about five minutes after assigning."
+          },
+          {
+            "portal": "Portal: Storage accounts > Create. Basics: resource group rg-az104-lab03, a unique lowercase name, Region West US, Performance Standard, Redundancy ZRS. Review + create > Create. It must be refused. Whether the block shows at Review + create or only at deployment is not stated, check the current portal. If it fails at deployment, open the resource group > Deployments > the failed deployment, which shows Forbidden > Failed. Click here for details > Error Details."
           }
         ]
       },
@@ -427,10 +525,16 @@
           {
             "cmd": "New-AzResourceLock -LockName LockGroup -LockLevel CanNotDelete -ResourceGroupName rg-az104-lab03"
           },
+          {
+            "portal": "Portal: Resource groups > rg-az104-lab03 > Settings > Locks > Add. Enter Lock name LockGroup, Lock type Delete (the portal name for CanNotDelete), optional notes. A Delete lock allows read and modify but not delete, and it blocks deleting the whole group. To remove it, open Locks and use the Delete button on that lock."
+          },
           "Run only one of the two lock commands above (the first is Azure CLI, the second is PowerShell).",
           "Tags are name and value labels. Portal: open the resource group > Tags > add env with value lab. To do it from the CLI, read the help:",
           {
             "cmd": "az tag update -h"
+          },
+          {
+            "portal": "Portal: Resource groups > rg-az104-lab03 > Tags. The current Learn tag page has no portal click path, so check the current portal (the Overview > Essentials edit link next to Tags is likely). Add name env, value lab, Save. The tag is on the group only, not on resources inside it. Contributor can tag; Tag Contributor cannot tag groups in the portal."
           },
           "Tags are not inherited by resources in the group; use Policy if you want that. Tags are plain text, so never put secrets in them."
         ]
@@ -446,12 +550,14 @@
       {
         "sym": "A deployment into a disallowed region fails with RequestDisallowedByPolicy: Resource <name> was disallowed by policy, followed by the policy identifiers. The portal shows Forbidden (403).",
         "cause": "The Allowed locations deny policy blocks the request before it reaches the resource provider. To try it, run the storage account command in the deny part. Policies can take about 5 minutes to apply.",
-        "fix": "Diagnose: az policy assignment show --name <assignment> --resource-group rg-az104-lab03, then az policy definition show --name <definition>. Fix: deploy to an allowed region, add the resource group to notScopes, or set enforcementMode to DoNotEnforce while testing."
+        "fix": "Diagnose: az policy assignment show --name <assignment> --resource-group rg-az104-lab03, then az policy definition show --name <definition>. Fix: deploy to an allowed region, add the resource group to notScopes, or set enforcementMode to DoNotEnforce while testing.",
+        "portal": "Portal: To cause it, try Storage accounts > Create in Region West US (deny part). To diagnose, open the resource group > Deployments > the failed deployment (Forbidden) > Failed. Click here for details > Error Details; Policy > Compliance shows a rising Deny count. Do not rely on exact error text, check the current portal. To fix, use an allowed region, or exclude the resource: Policy > Assignments > the assignment > Exclusion ellipsis > pick it > Add to Selected Scope > Save > Review + save > Save. Switching enforcement to Disabled on an existing assignment has no Learn step, check the current portal."
       },
       {
         "sym": "A ReadOnly lock on the group blocks VM start and tag writes; a CanNotDelete lock blocks deleting the group.",
         "cause": "A lock overrides your permissions, even Owner. To try it: az lock create --name LockReadOnly --lock-type ReadOnly --resource-group rg-az104-lab03, then try to change a tag.",
-        "fix": "Diagnose: az lock list -g rg-az104-lab03. Fix: az lock delete --ids <lock-id>. A lock left on a lab group also blocks the clean-up of that group."
+        "fix": "Diagnose: az lock list -g rg-az104-lab03. Fix: az lock delete --ids <lock-id>. A lock left on a lab group also blocks the clean-up of that group.",
+        "portal": "Portal: To cause it, open rg-az104-lab03 > Settings > Locks > Add, name LockReadOnly, Lock type Read-only, then try to change a tag. To diagnose, open Locks and read the list. To fix, select the lock > Delete. A Read-only lock also stops VMs starting, and a Delete lock on any resource blocks deleting the group. Locks need Owner or User Access Administrator."
       }
     ],
     "cleanup": [
@@ -495,10 +601,16 @@
           {
             "cmd": "Get-AzContext"
           },
+          {
+            "portal": "Portal: Search Subscriptions > Subscriptions. Confirm the subscription name and the Subscription ID (select the name to open the Essentials page). If a subscription is missing, select the Settings icon > Directories + subscriptions. The \"Subscription equals all\" filter wording is not confirmed, check the current portal."
+          },
           "Read the name that comes back. Is this your lab subscription?",
           "Create the resource group rg-az104-lab04 in East US 2 (Portal: Resource groups > Create).",
           {
             "cmd": "az group create --name rg-az104-lab04 --location eastus2"
+          },
+          {
+            "portal": "Portal: Resource groups > Create. Choose the Subscription, set Resource group name to rg-az104-lab04 and Region to East US 2. Review + create > Create. The notification offers Go to resource group."
           },
           "Cost check: budgets only notify and are evaluated about every 24 hours, so an alert can arrive about a day late. This lab has no VM, so there is no auto-shutdown to set; delete the group when you finish."
         ]
@@ -513,12 +625,24 @@
           {
             "cmd": "az ad signed-in-user show --query id -o tsv | az role assignment create --role \"Storage Blob Data Contributor\" --assignee @- --scope <account-resource-id>"
           },
+          {
+            "portal": "Portal: Storage accounts > Create. Basics: resource group rg-az104-lab04, a unique Storage account name, Region East US 2, Performance Standard, Redundancy ZRS (Learn does not say ZRS exists in East US 2, confirm in the dropdown). Leave Preferred storage type, Advanced, Networking (Public network access) and Data protection at their defaults. Review + create > Create."
+          },
+          {
+            "portal": "Portal: Storage account > Access control (IAM) > Add > Add role assignment. Role tab: Job function roles > Storage Blob Data Contributor > Next. Members tab: User, group, or service principal > Select members > yourself > Select > Next > Review + assign. It can take up to 10 minutes to apply."
+          },
           "Create a small text file f.txt on your computer, then create a container and upload it:",
           {
             "cmd": "az storage container create --account-name <storage-account-name> -n <container-name> --auth-mode login"
           },
           {
             "cmd": "az storage blob upload --account-name <storage-account-name> --container-name <container-name> --name f.txt --file f.txt --auth-mode login"
+          },
+          {
+            "portal": "Portal: Storage account > Data storage > Containers > + Container. Name it (lowercase letters, numbers and dashes), set anonymous access to Private (no anonymous access) > Create."
+          },
+          {
+            "portal": "Portal: Open the container. The portal shows an Authentication method (Access Key or Microsoft Entra user Account); select Switch to Microsoft Entra user account. If you hold a role that lists keys (such as Owner), the portal uses the key by default. Then Upload > browse to f.txt > Upload. The list should load and the upload should work without keys."
           }
         ]
       },
@@ -528,6 +652,9 @@
           "Tiers trade storage price against access price: hot, cool (30 day minimum), cold (90) and archive (180). Portal: open the blob > Change tier > Cool. A blob with no explicit tier shows Hot (inferred). CLI, read the help:",
           {
             "cmd": "az storage blob set-tier -h"
+          },
+          {
+            "portal": "Portal: Open the container > the blob f.txt > Change tier > Cool > Save. A blob with no explicit tier shows Hot (inferred); after the change the explicit tier replaces (inferred). The account default is Storage account > Settings > Configuration > Blob access tier (default) > Hot, Cool or Cold > Save. Archive steps are on a separate Learn page, check the current portal."
           },
           "Lifecycle management moves or deletes blobs on a schedule. Portal: Storage account > Data management > Lifecycle management > List view > Add a rule.",
           "Do not wait for it to run. Policies run once a day and changes can take up to 24 hours, so just check that the rule saved."
@@ -540,13 +667,22 @@
           {
             "cmd": "az storage account blob-service-properties update -g rg-az104-lab04 --account-name <storage-account-name> --enable-versioning true"
           },
+          {
+            "portal": "Portal: Storage account > Data management > Data protection > Tracking > Enable versioning for blobs. Choose to keep all versions or delete them after a period (Delete versions after adds a lifecycle rule automatically) > Save."
+          },
           "Upload f.txt again with different text, then list versions:",
           {
             "cmd": "az storage blob list --account-name <storage-account-name> -c <container-name> --include v --auth-mode login"
           },
+          {
+            "portal": "Portal: Open the container > f.txt > Versions tab; the Show deleted versions toggle lists deleted ones. Uploading f.txt again with the same name creates a new version."
+          },
           "To restore, copy the old version over the base blob (Copy Blob). Read the help for the version-source options:",
           {
             "cmd": "az storage blob copy start -h"
+          },
+          {
+            "portal": "Portal: Open the blob > Versions tab > select the old version > Make current version. Learn states this for a soft-deleted blob with versioning on. The route for an overwritten (not deleted) blob is not spelled out, check the current portal."
           }
         ]
       },
@@ -556,6 +692,12 @@
           "A shared access signature (SAS) is a link that gives limited, time-limited access. A user delegation SAS is signed with your Entra identity, which is the recommended kind. Set the expiry about 10 minutes ahead in UTC, in the form YYYY-MM-DDTHH:MMZ (a few minutes of slack covers clock skew):",
           {
             "cmd": "az storage blob generate-sas --account-name <storage-account-name> --container-name <container-name> --name f.txt --permissions r --expiry <UTC-time-10-minutes-ahead> --auth-mode login --as-user --full-uri"
+          },
+          {
+            "portal": "Portal: Storage account > Containers > the container > Generate SAS. Signing method: User delegation key. Permissions: Read only for this lab. Start and Expiry: the default is 48 hours, so set the expiry about 10 minutes ahead (user delegation maximum 7 days). Leave Allowed protocols at HTTPS."
+          },
+          {
+            "portal": "Portal: Select Generate SAS token and URL. The Blob SAS token and Blob SAS URL show once only, so never paste them into notes or chat. This is a container-level SAS. A blob-level Generate SAS action is not stated on Learn, check the current portal. You need a data role such as Storage Blob Data Contributor."
           },
           "Open the printed link in a private browser window. It works until it expires, then returns 403. Never paste a SAS link into notes or chat. Without --as-user you would get an account-key SAS instead."
         ]
@@ -570,22 +712,26 @@
       {
         "sym": "Commands that use --auth-mode login are refused even though you are Owner.",
         "cause": "An Owner has no data access by itself; you need a data role such as Storage Blob Data Contributor, and it can take a few minutes to apply.",
-        "fix": "Assign Storage Blob Data Contributor to yourself at the account scope, wait a few minutes, and retry."
+        "fix": "Assign Storage Blob Data Contributor to yourself at the account scope, wait a few minutes, and retry.",
+        "portal": "Portal: Storage account > Access control (IAM) > Add > Add role assignment > Role tab > Job function roles > Storage Blob Data Contributor > Next > Members > Select members > yourself > Select > Review + assign. Allow up to 10 minutes. Then open the container and use Switch to Microsoft Entra user account if the portal shows Access Key."
       },
       {
         "sym": "Requests from your computer are blocked with a 403 after you turn the firewall on.",
         "cause": "The storage firewall default action is Deny and your IP address is not allowed. The exact error text is not verified, so read yours. To try it: az storage account update -n <storage-account-name> -g rg-az104-lab04 --default-action Deny. A private endpoint does not close the public endpoint by itself.",
-        "fix": "Diagnose in the account's Networking > Firewalls and virtual networks. Fix: az storage account network-rule add -g rg-az104-lab04 --account-name <storage-account-name> --ip-address <your-public-ip>, or add a subnet (it needs a service endpoint)."
+        "fix": "Diagnose in the account's Networking > Firewalls and virtual networks. Fix: az storage account network-rule add -g rg-az104-lab04 --account-name <storage-account-name> --ip-address <your-public-ip>, or add a subnet (it needs a service endpoint).",
+        "portal": "Portal: To cause it, open Storage account > Security + networking > Networking > Virtual networks, IP addresses, and exceptions and set Public network access scope to Enable from selected virtual networks and IP addresses. The exact blade wording on an existing account is unconfirmed, check the current portal. To fix, View > IPv4 address or CIDR box > enter your public IP > Save. An Add your client IP address checkbox is unconfirmed, check the current portal. A subnet rule needs a service endpoint."
       },
       {
         "sym": "The SAS link stops working with a 403.",
         "cause": "It expired (a user delegation key lasts at most 7 days), the start time was in the future because of clock skew, or the permission does not match the request.",
-        "fix": "Generate a new SAS with a short expiry. To revoke user delegation SAS tokens, use az storage account revoke-delegation-keys (there is a caching delay)."
+        "fix": "Generate a new SAS with a short expiry. To revoke user delegation SAS tokens, use az storage account revoke-delegation-keys (there is a caching delay).",
+        "portal": "Portal: To fix, generate a new one: Storage account > Containers > the container > Generate SAS > User delegation key > set a short expiry (the user delegation maximum is 7 days). Revoking user delegation SAS tokens has no confirmed portal click path, check the current portal."
       },
       {
         "sym": "Undelete does not bring back the version you wanted.",
         "cause": "Undelete does not promote any version; versions are restored by copying them over the base blob.",
-        "fix": "Use Copy Blob from the old version, as in the versioning part."
+        "fix": "Use Copy Blob from the old version, as in the versioning part.",
+        "portal": "Portal: Open the blob > Versions tab > select the old version > Make current version. Undelete does not restore the base blob. For an overwritten (not deleted) blob this route is unconfirmed, check the current portal."
       }
     ],
     "cleanup": [
