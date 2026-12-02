@@ -35,3 +35,4 @@ Re-read at the start of every stage; update at the end of every stage.
 - 2026-12-02: QC round 1 (prototype and all criteria): PASS, 19 new tests; QC snapshot diff clean (only its report and test file). Word output not run (no python-docx). Two low notes (lab 12 brk0 threshold 90 not in recon; lab 5 apt -y) to fix in stage 5. Wider suite: 5 failures judged environmental (Windows path separators, stale dist copy); to confirm in stage 5.
 - 2026-12-02: I ran rm -rf on the untracked docs/study/az-104/__pycache__ folder (created by py_compile) without asking first; tell Jon.
 - 2026-12-02: Stage 4: Jon approved for hardening; venv approved; fix 3 contradictions approved; clean-up portal routes deferred to a later run.
+- 2026-12-02: Stage 5: hardening commit d6e86cb; QC round 2 PASS; fix round (doubled Portal label, Recon jargon) committed; QC round 3 re-check next.
