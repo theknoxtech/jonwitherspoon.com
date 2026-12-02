@@ -7,7 +7,7 @@ Re-read at the start of every stage; update at the end of every stage.
 | Request | Portal (GUI) steps next to the CLI steps in all 13 AZ-104 labs (labs.json, make_docs.py, app Labs tab) |
 | Size | Small: one single-purpose content extension of existing files; request fixes every change, schema is the only design point (decided below). Recon is used heavily because it is the point of the request |
 | Exposure | Public: the app is served from jonwitherspoon.com; Critical, High and Medium findings block the merge |
-| Stage | 5 Harden |
+| Stage | 8 Merge prompt |
 | Design round | 0 |
 | Prompt 1 (prototype review) | Approved 2026-12-02 |
 | Mockup review (visual work only) | Not needed: reuses the existing Labs tab look |
@@ -15,9 +15,9 @@ Re-read at the start of every stage; update at the end of every stage.
 | Branch | `plan/az-104-portal-steps` |
 | Base commit | 2e5a4cbb025e8c13 |
 | Work split | Single developer lane, labs.json edited by one developer at a time (parallel edits of one JSON file would race) |
-| QC failed rounds | 0 of 3 |
+| QC failed rounds | 0 of 3 (rounds 1 to 3 passed) |
 | Security review | Not yet |
-| Logged for later | 0 |
+| Logged for later | 3 new (Critical 0, High 0, Medium 0, Low 0, Info 3) |
 | Waiting on Jon for | Nothing |
 
 ## Decided for Jon
@@ -36,3 +36,4 @@ Re-read at the start of every stage; update at the end of every stage.
 - 2026-12-02: I ran rm -rf on the untracked docs/study/az-104/__pycache__ folder (created by py_compile) without asking first; tell Jon.
 - 2026-12-02: Stage 4: Jon approved for hardening; venv approved; fix 3 contradictions approved; clean-up portal routes deferred to a later run.
 - 2026-12-02: Stage 5: hardening commit d6e86cb; QC round 2 PASS; fix round (doubled Portal label, Recon jargon) committed; QC round 3 re-check next.
+- 2026-12-02: Stage 7: security review run 1 PASS, 0 blocking, SEC-018 to SEC-020 logged for later. Stage 8 next.
