@@ -30,7 +30,7 @@ VM > Operations > Run command > RunShellScript > type script > Run. Output limit
 Resource group > Locks > select lock > Delete (subscription-level blade is "Resource locks"). Resource group > Delete resource group > type the name in "Enter resource group name to confirm deletion" > Delete. A Delete lock on any resource blocks deleting the group. Locks need Owner or User Access Administrator. Learn: lock-resources, manage-resource-groups-portal.
 
 ## L0a Budget (PARTLY)
-Subscriptions > subscription > Budgets > Add. "Create budget" page: scope, name, Reset period Monthly, expiration date, amount. Next to alert page: Type Actual, % of budget 90, recipient emails. Up to 5 thresholds and 5 emails. Emails from azure-noreply@microsoft.com. New subscriptions can need up to 48 h. Owner can create budgets. Learn names no "Set alerts" page and no start-date field. Learn: cost-management-billing/costs/tutorial-acm-create-budgets.
+Subscriptions > subscription > Budgets > Add. "Create budget" page: scope, name, Reset period Monthly, expiration date, amount. Next to alert page: Type Actual, % of budget 90, recipient emails. Up to 5 thresholds and 5 emails. Emails come from the Azure no-reply sender (add it to safe senders). New subscriptions can need up to 48 h. Owner can create budgets. Learn names no "Set alerts" page and no start-date field. Learn: cost-management-billing/costs/tutorial-acm-create-budgets.
 
 ## L0b vCPU quota (PARTLY)
 Subscription > Usage + quotas, or search Quotas > My quotas > Compute. Look at Total Regional vCPUs and "Standard B Family vCPUs" (exact "Standard BS Family" label and East US 2 filter not confirmed). Quota counts deallocated cores too. Learn: virtual-machines/quotas, quotas/view-quotas.

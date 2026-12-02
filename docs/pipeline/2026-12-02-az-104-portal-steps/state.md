@@ -13,7 +13,7 @@ Re-read at the start of every stage; update at the end of every stage.
 | Mockup review (visual work only) | Not needed: reuses the existing Labs tab look |
 | Plan | `docs/plans/proposed/2026-12-02-az-104-portal-steps.md` |
 | Branch | `plan/az-104-portal-steps` |
-| Base commit | 2e5a4cbb025e8c131bf8b9def7df707655defe72 |
+| Base commit | 2e5a4cbb025e8c13 |
 | Work split | Single developer lane, labs.json edited by one developer at a time (parallel edits of one JSON file would race) |
 | QC failed rounds | 0 of 3 |
 | Security review | Not yet |
