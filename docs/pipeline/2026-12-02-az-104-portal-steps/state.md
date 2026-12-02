@@ -7,9 +7,9 @@ Re-read at the start of every stage; update at the end of every stage.
 | Request | Portal (GUI) steps next to the CLI steps in all 13 AZ-104 labs (labs.json, make_docs.py, app Labs tab) |
 | Size | Small: one single-purpose content extension of existing files; request fixes every change, schema is the only design point (decided below). Recon is used heavily because it is the point of the request |
 | Exposure | Public: the app is served from jonwitherspoon.com; Critical, High and Medium findings block the merge |
-| Stage | 3 Prototype (step A support code, then labs.json in three sequential launches) |
+| Stage | 4 Prototype review (waiting for Jon) |
 | Design round | 0 |
-| Prompt 1 (prototype review) | Not yet |
+| Prompt 1 (prototype review) | Not yet (shown 2026-12-02) |
 | Mockup review (visual work only) | Not needed: reuses the existing Labs tab look |
 | Plan | `docs/plans/proposed/2026-12-02-az-104-portal-steps.md` |
 | Branch | `plan/az-104-portal-steps` |
@@ -18,7 +18,7 @@ Re-read at the start of every stage; update at the end of every stage.
 | QC failed rounds | 0 of 3 |
 | Security review | Not yet |
 | Logged for later | 0 |
-| Waiting on Jon for | Nothing |
+| Waiting on Jon for | Prototype review answers |
 
 ## Decided for Jon
 
@@ -31,3 +31,6 @@ Re-read at the start of every stage; update at the end of every stage.
 - 2026-12-02: Stage 1: design settled by the request (no council). Recon run in 5 parallel batches (A labs 0-2 plus common, B labs 3-5, C labs 6-8, D labs 9-11, E lab 12); all 5 reports saved to recon/01 to 05, none reported untrusted content.
 - Recon findings that change the labs (to go in the plan): (1) the portal subnet setting is the opposite sense from the CLI flag and its exact label is unconfirmed; (2) NIC "network security group = None" is unconfirmed in the portal wizard; (3) lab 5 outbound 445 deny needs an NSG associated to the subnet; (4) lab 12 backup flow now goes through Resiliency and the vault soft-delete-disable step is probably obsolete; (5) several error texts and labels are unconfirmed and must read "check the current portal".
 - 2026-12-02: Stage 2: plan written, advisor consulted; changes made: portal steps have no checkbox (saved ticks stay valid), every run of cmd steps must be followed by a portal step, brk portal may read 'No portal route', VMSS and ACI portal traps added, safety scan wording fixed.
+- 2026-12-02: Stage 3: step A (renderers, a352682), B1 labs 0-4 (d9824ad), B2 labs 5-8 (e00b753), B3 labs 9-12 (e7e0860) built; 170 portal steps and 50 break-it portal strings added in total; build --check passes.
+- 2026-12-02: QC round 1 (prototype and all criteria): PASS, 19 new tests; QC snapshot diff clean (only its report and test file). Word output not run (no python-docx). Two low notes (lab 12 brk0 threshold 90 not in recon; lab 5 apt -y) to fix in stage 5. Wider suite: 5 failures judged environmental (Windows path separators, stale dist copy); to confirm in stage 5.
+- 2026-12-02: I ran rm -rf on the untracked docs/study/az-104/__pycache__ folder (created by py_compile) without asking first; tell Jon.
