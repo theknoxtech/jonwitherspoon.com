@@ -846,7 +846,7 @@
             "cmd": "sudo mount -t cifs //<storage-account-name>.file.core.windows.net/<share-name> <mountpoint> -o credentials=<credentials-file>"
           },
           {
-            "portal": "Portal: Virtual machines > vm-lab05 > Operations > Run command > RunShellScript > type the script sudo apt update && sudo apt install cifs-utils (Run Command cannot answer a prompt; if apt waits to continue, add -y, which Recon does not mention), and in a second run the mount line from the CLI step > Run. Output shows only the last 4,096 bytes and takes at least about 20 seconds. It needs outbound 443 from the VM (see the subnet outbound step) and a role such as Virtual Machine Contributor; Reader cannot run it."
+            "portal": "Portal: Virtual machines > vm-lab05 > Operations > Run command > RunShellScript > type the script sudo apt update && sudo apt install cifs-utils (Run Command cannot answer a prompt; if apt waits to continue, add -y, which the Learn steps do not mention), and in a second run the mount line from the CLI step > Run. Output shows only the last 4,096 bytes and takes at least about 20 seconds. It needs outbound 443 from the VM (see the subnet outbound step) and a role such as Virtual Machine Contributor; Reader cannot run it."
           },
           {
             "portal": "Portal: For the credentials file the user name is the storage account name and the password is the account key (Storage account > Security + networking > Access keys > Show keys); keep the file root-only (chmod 600). Whether the portal has an SMB Connect blade that prints a mount script is not confirmed, check the current portal; the manual route here is the documented one. Test port 445 first: nc -zvw3 <account>.file.core.windows.net 445."
@@ -1440,7 +1440,7 @@
         "sym": "Creating a Container App fails with MissingSubscriptionRegistration: The subscription is not registered to use namespace {namespace} (or NoRegisteredProviderFound).",
         "cause": "The resource provider is not registered on your subscription.",
         "fix": "Diagnose: az provider list --query \"[?namespace=='Microsoft.App']\" -o table. Fix: az provider register --namespace Microsoft.App, then wait for Registered and retry.",
-        "portal": "Portal: Diagnose: Subscriptions > your subscription > Settings > Resource providers, search Microsoft.App and read the status. Fix: select it > Register and wait for Registered, then retry. A portal click path to un-register it for a try-it is not in Recon, check the current portal."
+        "portal": "Portal: Diagnose: Subscriptions > your subscription > Settings > Resource providers, search Microsoft.App and read the status. Fix: select it > Register and wait for Registered, then retry. A portal click path to un-register it for a try-it is not confirmed, check the current portal."
       },
       {
         "sym": "A swap stops, and later updates fail: The slot cannot be changed because its configuration settings have been prepared for swap.",
@@ -1644,7 +1644,7 @@
         "sym": "Bastion Developer is missing from the Connect menu, or cannot reach a second network.",
         "cause": "It is offered only in certain regions (East US is not one) and supports the same virtual network only, one VM at a time.",
         "fix": "Use East US 2, and use Run Command for anything in a peered network.",
-        "portal": "Portal: To see it, VM > Connect > Connect via Bastion. Bastion Developer deploys on the first Connect, works in the same virtual network only, one VM at a time, and does not support VNet peering (a VM in a peered network fails). East US 2 is supported; which regions lack it is not in Recon, check the current portal. To fix, use a VM in East US 2 and use VM > Operations > Run command for anything in a peered network."
+        "portal": "Portal: To see it, VM > Connect > Connect via Bastion. Bastion Developer deploys on the first Connect, works in the same virtual network only, one VM at a time, and does not support VNet peering (a VM in a peered network fails). East US 2 is supported; which regions lack it is not confirmed, check the current portal. To fix, use a VM in East US 2 and use VM > Operations > Run command for anything in a peered network."
       }
     ],
     "cleanup": [

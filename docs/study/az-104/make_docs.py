@@ -23,6 +23,7 @@ from docx.shared import Pt
 
 FIXED_TIME = datetime(2026, 11, 25, 0, 0, 0)
 ZIP_TIME = (2026, 11, 25, 0, 0, 0)
+PORTAL_LABEL_PATTERN = re.compile(r"Portal:|No portal route:?")
 LINK_PATTERN = re.compile(r"\[([^\]]+)\]\((https://[^)\s]+)\)|(https://[^\s<>\"']+)")
 TABLE_DIVIDER = re.compile(r"^:?-{3,}:?$")
 NUMBERED = re.compile(r"^\d+\.\s")
@@ -213,9 +214,18 @@ def render_study_plan(markdown_path: Path, output_path: Path) -> None:
 
 
 def add_portal(document: DocumentObject, text: str, style: str = "Normal") -> None:
-    """Add a paragraph that starts with a bold "Portal: " label, then the text."""
+    """Add a paragraph with a bold leading label, then the text.
+
+    Text that already starts with "Portal:" or "No portal route" keeps that label (made
+    bold); any other text gets "Portal: " added in front.
+    """
     paragraph = document.add_paragraph(style=style)
-    paragraph.add_run("Portal: ").bold = True
+    label = PORTAL_LABEL_PATTERN.match(text)
+    if label:
+        paragraph.add_run(label.group(0)).bold = True
+        text = text[label.end():]
+    else:
+        paragraph.add_run("Portal: ").bold = True
     add_inline(paragraph, text)
 
 

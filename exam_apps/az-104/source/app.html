@@ -721,6 +721,11 @@ function planView(){
 /* Tick keys: "b-<lab>-<n>" for build steps (n counts across all parts) and "c-<lab>-<n>" for clean-up steps; the value is true. */
 /* a portal step ({portal}) is a hint under its command: no checkbox, never counted, so tick keys do not move */
 const isPortal = s => typeof s === 'object' && s !== null && 'portal' in s;
+/* portal text already begins "Portal:" or "No portal route:"; that label is shown bold as is, and only text with neither gets "Portal:" added */
+function portalHtml(text){
+  const m = /^(?:Portal:|No portal route:?)/.exec(text);
+  return m ? '<b>' + esc(m[0]) + '</b>' + esc(text.slice(m[0].length)) : '<b>Portal:</b> ' + esc(text);
+}
 function labKeys(l){
   const k = []; let n = 0;
   l.parts.forEach(p => p.s.forEach(s => { if (!isPortal(s)) k.push('b-' + l.id + '-' + n++); }));
@@ -735,7 +740,7 @@ function labCounts(){
 }
 /* a step is prose (string) or a command ({cmd}) shown in monospace */
 function stepLi(key, step){
-  if (isPortal(step)) return '<li class="portal"><b>Portal:</b> ' + esc(step.portal) + '</li>';
+  if (isPortal(step)) return '<li class="portal">' + portalHtml(step.portal) + '</li>';
   const on = !!store.lab[key];
   const body = typeof step === 'string' ? '<span>' + esc(step) + '</span>' : '<pre><code>' + esc(step.cmd) + '</code></pre>';
   return '<li class="' + (on ? 'done' : '') + '"><label><input type="checkbox" data-lab="' + esc(key) + '"' + (on ? ' checked' : '') + '>' + body + '</label></li>';
@@ -745,7 +750,7 @@ function labView(l){
   const id = esc(String(l.id)), keys = labKeys(l);
   let n = 0;
   const parts = l.parts.map(p => '<h4 class="ph">' + esc(p.t) + '</h4><ul class="lsteps">' + p.s.map(s => stepLi(isPortal(s) ? '' : 'b-' + l.id + '-' + n++, s)).join('') + '</ul>').join('');
-  const brk = (l.brk || []).map(b => '<div class="brk"><p><b>Symptom:</b> ' + esc(b.sym) + '</p><p><b>Cause:</b> ' + esc(b.cause) + '</p>' + (b.portal ? '<p><b>Portal:</b> ' + esc(b.portal) + '</p>' : '') + '<details class="fix"><summary>Show the fix</summary><p>' + esc(b.fix) + '</p></details></div>').join('');
+  const brk = (l.brk || []).map(b => '<div class="brk"><p><b>Symptom:</b> ' + esc(b.sym) + '</p><p><b>Cause:</b> ' + esc(b.cause) + '</p>' + (b.portal ? '<p>' + portalHtml(b.portal) + '</p>' : '') + '<details class="fix"><summary>Show the fix</summary><p>' + esc(b.fix) + '</p></details></div>').join('');
   const clean = '<ul class="lsteps">' + (l.cleanup || []).map((s, i) => stepLi('c-' + l.id + '-' + i, s)).join('') + '</ul>';
   return '<details class="lab"><summary><span class="lt">Lab ' + id + ': ' + esc(l.title) + '</span><span class="lm">' + l.d.map(d => '<span class="chip d' + esc(String(d)) + '">D' + esc(String(d)) + '</span>').join(' ') + ' <span class="mono" id="lc' + id + '">' + keys.filter(k => store.lab[k]).length + '/' + keys.length + '</span></span></summary>' +
     '<p class="flagnote cost"><b>Cost.</b> ' + esc(l.cost) + '</p>' +
