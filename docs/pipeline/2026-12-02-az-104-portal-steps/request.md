@@ -4,3 +4,5 @@
 
 ## Answers from Jon
 (none yet)
+
+Prototype review answers (2026-12-02): approve for hardening; yes, create a project-local venv and install python-docx 1.2.0 to regenerate labs.docx and run the Word test; yes, fix the three contradictions (lab 12 break-it 5 soft-delete text, lab 10 next hop wording, lab 11 NSG on NICs vs subnet); clean-up portal routes in a later run.

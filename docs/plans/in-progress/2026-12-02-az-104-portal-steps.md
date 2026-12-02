@@ -1,4 +1,4 @@
-**Status:** Proposed. Written 2026-12-02 by the devpipeline orchestrator. Shown to Jon with the prototype.
+**Status:** In progress (prototype approved 2026-12-02). Written 2026-12-02 by the devpipeline orchestrator. Shown to Jon with the prototype.
 
 # Azure portal steps next to the CLI steps in all 13 AZ-104 labs
 

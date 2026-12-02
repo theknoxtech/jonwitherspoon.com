@@ -7,18 +7,18 @@ Re-read at the start of every stage; update at the end of every stage.
 | Request | Portal (GUI) steps next to the CLI steps in all 13 AZ-104 labs (labs.json, make_docs.py, app Labs tab) |
 | Size | Small: one single-purpose content extension of existing files; request fixes every change, schema is the only design point (decided below). Recon is used heavily because it is the point of the request |
 | Exposure | Public: the app is served from jonwitherspoon.com; Critical, High and Medium findings block the merge |
-| Stage | 4 Prototype review (waiting for Jon) |
+| Stage | 5 Harden |
 | Design round | 0 |
-| Prompt 1 (prototype review) | Not yet (shown 2026-12-02) |
+| Prompt 1 (prototype review) | Approved 2026-12-02 |
 | Mockup review (visual work only) | Not needed: reuses the existing Labs tab look |
-| Plan | `docs/plans/proposed/2026-12-02-az-104-portal-steps.md` |
+| Plan | `docs/plans/in-progress/2026-12-02-az-104-portal-steps.md` |
 | Branch | `plan/az-104-portal-steps` |
 | Base commit | 2e5a4cbb025e8c13 |
 | Work split | Single developer lane, labs.json edited by one developer at a time (parallel edits of one JSON file would race) |
 | QC failed rounds | 0 of 3 |
 | Security review | Not yet |
 | Logged for later | 0 |
-| Waiting on Jon for | Prototype review answers |
+| Waiting on Jon for | Nothing |
 
 ## Decided for Jon
 
@@ -34,3 +34,4 @@ Re-read at the start of every stage; update at the end of every stage.
 - 2026-12-02: Stage 3: step A (renderers, a352682), B1 labs 0-4 (d9824ad), B2 labs 5-8 (e00b753), B3 labs 9-12 (e7e0860) built; 170 portal steps and 50 break-it portal strings added in total; build --check passes.
 - 2026-12-02: QC round 1 (prototype and all criteria): PASS, 19 new tests; QC snapshot diff clean (only its report and test file). Word output not run (no python-docx). Two low notes (lab 12 brk0 threshold 90 not in recon; lab 5 apt -y) to fix in stage 5. Wider suite: 5 failures judged environmental (Windows path separators, stale dist copy); to confirm in stage 5.
 - 2026-12-02: I ran rm -rf on the untracked docs/study/az-104/__pycache__ folder (created by py_compile) without asking first; tell Jon.
+- 2026-12-02: Stage 4: Jon approved for hardening; venv approved; fix 3 contradictions approved; clean-up portal routes deferred to a later run.
