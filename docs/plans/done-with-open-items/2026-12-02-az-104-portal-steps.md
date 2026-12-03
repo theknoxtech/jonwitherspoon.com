@@ -1,4 +1,5 @@
-**Status:** In progress (prototype approved 2026-12-02). Written 2026-12-02 by the devpipeline orchestrator. Shown to Jon with the prototype.
+**Status:** Built, awaiting merge into dev (Jon approved the merge 2026-12-02). Hardened on branch plan/az-104-portal-steps; QC rounds 1 to 3 and security review run 1 passed.
+**Open items:** SEC-018 to SEC-020 in [review-later](../../security/review-later.md); portal routes for the Clean up steps (deferred by Jon, [backlog](../backlog.md)); lab 12 clean-up step 3 still says to disable soft delete under Security Settings (follow-up run); older Portal prose in the labs not reconciled with the new portal steps (lab 5 "File shares" vs "Classic file shares", possible duplicates); lab 5 -y note is not from Learn; wording mixes "unconfirmed" and "not confirmed"; nothing checked in a live portal; Labs tab not yet viewed in a browser.
 
 # Azure portal steps next to the CLI steps in all 13 AZ-104 labs
 
@@ -49,7 +50,7 @@ flowchart LR
 1. `labs.json` stays valid JSON; `node exam_apps/az-104/source/build.mjs` builds and `--check` passes; `node --test tests/az104.test.mjs` and the other az104 tests pass.
 2. A portal step is `{"portal": "<non-empty text>"}`; the build fails on an empty or non-string `portal`, and on a `brk` item whose `portal` is present but empty. Portal steps are not counted by `labKeys`.
 3. In all 13 labs, every run of consecutive `cmd` steps in a Build part is followed by a portal step (or one reading "No portal route ..."; PowerShell-only commands excluded; test checks the sequence), and every `brk` item has a `portal` string (may be "No portal route"); where an item has both a "to try it" and a fix, the portal text covers both.
-4. The Labs tab shows each portal step as its own checklist item with a "Portal:" label, break-it items show a "Portal:" line, and all of it is HTML-escaped (a test with `<b>` in a portal string shows it as text).
+4. The Labs tab shows each portal step as a labelled "Portal:" line with no checkbox, break-it items show a "Portal:" line, and all of it is HTML-escaped (a test with `<b>` in a portal string shows it as text).
 5. `labs.docx` (when `AZ104_PYTHON` is set) contains the portal paragraphs; the Word test passes.
 6. Safety scan over portal text in `labs.json`: no Allow inbound rule or instruction opens 22 or 3389 from Any or the internet (a Deny on 22, as in the lab 9 break-it, is fine); the strings `rg-az104-lab` and `East US 2` are unchanged in count outside new text; no lab's `cleanup` array is changed (compared with the base commit).
 7. Every Recon item marked UNCONFIRMED in `recon/` appears in the labs only with the words "check the current portal" near it (spot check list in QC: subnet label, NIC NSG None, group Reprocess, custom role VM list, error texts, blob-level SAS, ACI networking, Connect blade, cloud-init field, Heartbeat tables).

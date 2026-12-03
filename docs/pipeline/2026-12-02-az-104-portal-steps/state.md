@@ -11,7 +11,7 @@ Re-read at the start of every stage; update at the end of every stage.
 | Design round | 0 |
 | Prompt 1 (prototype review) | Approved 2026-12-02 |
 | Mockup review (visual work only) | Not needed: reuses the existing Labs tab look |
-| Plan | `docs/plans/in-progress/2026-12-02-az-104-portal-steps.md` |
+| Plan | `docs/plans/done-with-open-items/2026-12-02-az-104-portal-steps.md` |
 | Branch | `plan/az-104-portal-steps` |
 | Base commit | 2e5a4cbb025e8c13 |
 | Work split | Single developer lane, labs.json edited by one developer at a time (parallel edits of one JSON file would race) |
@@ -37,3 +37,4 @@ Re-read at the start of every stage; update at the end of every stage.
 - 2026-12-02: Stage 4: Jon approved for hardening; venv approved; fix 3 contradictions approved; clean-up portal routes deferred to a later run.
 - 2026-12-02: Stage 5: hardening commit d6e86cb; QC round 2 PASS; fix round (doubled Portal label, Recon jargon) committed; QC round 3 re-check next.
 - 2026-12-02: Stage 7: security review run 1 PASS, 0 blocking, SEC-018 to SEC-020 logged for later. Stage 8 next.
+- 2026-12-02: Stage 8: Jon approved merge into dev; no push (Jon will push); lab 12 clean-up wording deferred to the follow-up run.
