@@ -44,6 +44,20 @@ export function checkQuestions(questions, counts = {}) {
   return problems;
 }
 
+/** Checks the optional portal text: step objects with a portal key and brk items with a portal key. */
+function checkPortal(lab, at, filled) {
+  const problems = [];
+  for (const part of Array.isArray(lab.parts) ? lab.parts : []) {
+    for (const step of Array.isArray(part && part.s) ? part.s : []) {
+      if (step && typeof step === 'object' && 'portal' in step && !filled(step.portal)) problems.push(`${at}: a portal step needs non-empty text`);
+    }
+  }
+  for (const item of Array.isArray(lab.brk) ? lab.brk : []) {
+    if (item && typeof item === 'object' && 'portal' in item && !filled(item.portal)) problems.push(`${at}: a brk portal needs non-empty text`);
+  }
+  return problems;
+}
+
 /** Checks the lab records read from labs.json. */
 export function checkLabs(labs) {
   if (!Array.isArray(labs) || !labs.length) return ['labs.json must be a non-empty array'];
@@ -53,6 +67,7 @@ export function checkLabs(labs) {
     if (!lab || !Number.isInteger(lab.id)) return problems.push(`${at}: id must be a number`);
     if (!filled(lab.cost)) problems.push(`${at}: cost is missing`);
     if (!Array.isArray(lab.brk) || !lab.brk.length || !lab.brk.every((b) => b && filled(b.sym) && filled(b.cause) && filled(b.fix))) problems.push(`${at}: brk needs at least one pair with sym, cause and fix`);
+    problems.push(...checkPortal(lab, at, filled));
     if (!Array.isArray(lab.cleanup) || !lab.cleanup.length) problems.push(`${at}: cleanup is missing`);
     if (!Array.isArray(lab.parts)) problems.push(`${at}: parts must be an array`);
   });

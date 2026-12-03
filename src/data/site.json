@@ -58,7 +58,7 @@
             "current": false,
             "bullets": [
                 "Delivered tier-3 engineering support across 80+ clients in veterinary, law enforcement, medical, and education sectors. Designed and implemented security and deployment processes adopted organization-wide.",
-                "Pioneered ChromeOS patch management for Georgia Cyber Academy's 5,000+ device fleet using a staggered test-group rollout methodology, ensuring zero-downtime updates and establishing a repeatable deployment process adopted across the client base.",
+                "Pioneered ChromeOS patch management for a statewide online school's 5,000+ device fleet using a staggered test-group rollout methodology, ensuring zero-downtime updates and establishing a repeatable deployment process adopted across the client base.",
                 "Designed and implemented a ChromeOS extension vetting process (security review, isolated behavioral testing, staged deployment) applied across 80+ clients.",
                 "Configured Conditional Access policies (MFA enforcement, geo-blocking) and automated new user onboarding using dynamic distribution groups and group-based licensing across multi-tenant Microsoft 365 environments.",
                 "Delivered tier-3 escalation support for Active Directory, DNS, DHCP, and Windows Server, including installation and configuration of server roles (AD DS, DHCP, DNS, ADUC) across client environments."
@@ -126,7 +126,7 @@
             "status": "active",
             "date": "2026-01-01",
             "links": [
-                { "label": "See it on GitHub", "url": "https://github.com/theknoxtech" }
+                { "label": "See it on GitHub", "url": "https://github.com/theknoxtech/Find-OneDrive-Shortcuts" }
             ],
             "featured": true,
             "order": 2

@@ -76,6 +76,7 @@ test('workflow permissions, triggers and secrets', () => {
     assert.match(workflow, /^permissions:\n  contents: read$/m);
     assert.doesNotMatch(workflow, /pull_request_target|id-token/);
     assert.match(workflow, /persist-credentials: false/);
+    assert.equal((workflow.match(/fetch-depth: 0/g) ?? []).length, 2, 'both build jobs need full history (the AZ-104 portal tests read commit 2e5a4cb)');
     assert.match(workflow, /node-version-file: \.node-version/);
     assert.match(workflow, /run: npm ci$/m);
     assert.doesNotMatch(workflow, /npm install/);
@@ -127,9 +128,9 @@ test('dependabot covers actions and npm against dev', () => {
 });
 
 test('package.json has Astro as the only dependency', () => {
-    assert.deepEqual(packageJson.dependencies, { astro: '^6.4.8' });
+    assert.deepEqual(packageJson.dependencies, { astro: '^7.4.14' });
     assert.equal(packageJson.devDependencies, undefined);
-    assert.equal(packageJson.engines.node, '>=22.12');
+    assert.equal(packageJson.engines.node, '>=22.23.4');
     assert.equal(packageJson.scripts.test, 'node --test "tests/*.test.mjs"');
     assert.equal(read('.node-version').trim(), '22');
     assert.match(read('.gitattributes'), /^\* text=auto eol=lf$/m);

@@ -59,6 +59,8 @@ export default defineConfig({
     output: 'static',
     site: 'https://jonwitherspoon.com',
     build: { inlineStylesheets: 'never' },
+    // Astro 7 defaults to JSX whitespace rules, which drop the space in "Jun 2026 to present".
+    compressHTML: true,
     // The default colour highlighter writes style="" attributes, which the strict CSP forbids.
     markdown: { syntaxHighlight: false },
     integrations: [placeholderGuard, labCopy],
