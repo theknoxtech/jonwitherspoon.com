@@ -1,12 +1,11 @@
-**Status:** Built and merged into dev 2026-12-03 (security review run 1: pass). Not yet released to production.
-**Open items:** [a per-rule ASG limit question (4043 itself is fixed) in the backlog](../backlog.md).
+**Status:** Built and merged into dev 2026-12-03 (security review runs: limits questions, 4043 fix, ASG per-rule question; all pass). Not yet released to production.
 
 # AZ-104 question bank: add service-limit, naming and tagging questions
 
 ## Summary (one screen)
 
 - **Why:** Jon asked whether the AZ-104 bank needs questions on the Azure subscription and service limits page (learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits), and then on the Cloud Adoption Framework pages for resource naming and resource tagging. All three were compared with the bank on 2026-12-03. The bank already has about 45 limit questions and a full set of tag questions, and they match the pages. A few limits, one tagging feature and the name-scope rules are missing.
-- **What changes:** 12 new questions in the existing domain files, plus one wording fix. The bank grows from 456 to 468 questions.
+- **What changes:** 12 new questions in the existing domain files, plus one wording fix. The bank grows from 456 to 469 questions.
 - **What stays the same:** question format, the app, the Labs tab, the Word files, saved progress (new ids only; no id is reused), the Content Security Policy.
 - **Not included on purpose:** limits for Event Grid, IoT, Synapse, Media Services, Key Vault and other services that are not on AZ-104; the Cloud Adoption Framework naming convention (component order, abbreviations such as `vm-` and `st`, the Azure Naming Tool, example names) and its tag categories (functional, accounting, ownership and so on), which are planning guidance for AZ-305, not AZ-104. The limits page is a reference for more than 150 services; the bank follows the exam, not the page.
 - **Decided for Jon (change if you disagree):** scenario or "which two" style, like the existing limit questions, never a bare number to memorise; each explanation names the neighbouring wrong number (as 4052 does); each question links to the Learn page that holds the limit; limits are only used where the page gives a fixed number (no "default for your offer type" figures, which vary).
@@ -55,6 +54,6 @@ The bank has 468 questions, every new answer matches the page, the full suite pa
 
 ## Open items found while building
 
-- **Question 4043 was wrong (fixed 2026-12-03, branch fix/az-104-q4043, security review run 1: pass).** It marks "One rule can list several ASGs as its source address" as false and says "A single rule cannot hold several ASGs". The Learn limits table says up to 10 application security groups can be referenced as source or destination in one rule, and the API takes a list. Jon approved the fix; 4043 now says one rule can list several ASGs, up to 10. A separate per-rule limit question is still not added.
+- **Question 4043 was wrong (fixed 2026-12-03, branch fix/az-104-q4043, security review run 1: pass).** It marks "One rule can list several ASGs as its source address" as false and says "A single rule cannot hold several ASGs". The Learn limits table says up to 10 application security groups can be referenced as source or destination in one rule, and the API takes a list. Jon approved the fix; 4043 now says one rule can list several ASGs, up to 10. The per-rule limit question was added as 4090 (bank now 469).
 
 - **Documentation check (2026-12-03).** A researcher checked the 12 new questions, 3081 and 3082 against Learn. All were correct except 1127, where one wrong option was arguably true and the history figure was loose; 1127 was reworded (trim above 700, down to 600). The same check confirmed that 4043 is wrong.
