@@ -19,12 +19,12 @@ function load() {
     return context;
 }
 
-test('QC az104: full bank (468), domain counts, unique ids, valid answers, learn links', () => {
+test('QC az104: full bank (469), domain counts, unique ids, valid answers, learn links', () => {
     const { __Q: Q } = load();
-    assert.equal(Q.length, 468);
+    assert.equal(Q.length, 469);
     const counts = [0, 0, 0, 0, 0, 0];
     for (const q of Q) counts[q.d]++;
-    assert.deepEqual(counts.slice(1), [117, 88, 108, 89, 66]);
+    assert.deepEqual(counts.slice(1), [117, 88, 108, 90, 66]);
     assert.equal(new Set(Q.map((q) => q.id)).size, Q.length);
     for (const q of Q) {
         assert.ok(q.l && q.l.startsWith('https://learn.microsoft.com/'), `link ${q.id}`);

@@ -2374,6 +2374,11 @@ add(4089, D4, "NSGs and ASGs", "What is the maximum number of application securi
   ["Only one at a time", "Up to 5", "Up to 100"],
   "One IP configuration on a network interface can belong to up to 20 application security groups. A region of a subscription can hold up to 3,000 application security groups.",
   "https://learn.microsoft.com/en-us/azure/virtual-network/application-security-groups");
+add(4090, D4, "NSGs and ASGs", "What is the maximum number of application security groups that one network security group rule can reference as its source or its destination?",
+  ["Up to 10"],
+  ["Only one", "Up to 3", "Up to 20"],
+  "One rule can reference up to 10 application security groups as its source or its destination. The 20 in the neighbouring limit is how many groups one IP configuration on a network interface can belong to.",
+  "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits");
 
 // Domain 5: Monitor and maintain Azure resources (ids 5001-5066)
 add(5001, D5, "Azure Monitor metrics and logs", "For how long does Azure Monitor keep platform metrics?",
