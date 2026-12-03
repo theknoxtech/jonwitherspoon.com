@@ -1,5 +1,5 @@
 **Status:** Built and merged into dev 2026-12-03 (security review run 1: pass). Not yet released to production.
-**Open items:** [question 4043 (ASG per-rule wording) in the backlog](../backlog.md).
+**Open items:** [a per-rule ASG limit question (4043 itself is fixed) in the backlog](../backlog.md).
 
 # AZ-104 question bank: add service-limit, naming and tagging questions
 
@@ -55,6 +55,6 @@ The bank has 468 questions, every new answer matches the page, the full suite pa
 
 ## Open items found while building
 
-- **Question 4043 is probably wrong.** It marks "One rule can list several ASGs as its source address" as false and says "A single rule cannot hold several ASGs". The Learn limits table says up to 10 application security groups can be referenced as source or destination in one rule, and the API takes a list. Fixing 4043 goes beyond this plan, so it waits for Jon's approval.
+- **Question 4043 was wrong (fixed 2026-12-03, branch fix/az-104-q4043, security review run 1: pass).** It marks "One rule can list several ASGs as its source address" as false and says "A single rule cannot hold several ASGs". The Learn limits table says up to 10 application security groups can be referenced as source or destination in one rule, and the API takes a list. Jon approved the fix; 4043 now says one rule can list several ASGs, up to 10. A separate per-rule limit question is still not added.
 
 - **Documentation check (2026-12-03).** A researcher checked the 12 new questions, 3081 and 3082 against Learn. All were correct except 1127, where one wrong option was arguably true and the history figure was loose; 1127 was reworded (trim above 700, down to 600). The same check confirmed that 4043 is wrong.
