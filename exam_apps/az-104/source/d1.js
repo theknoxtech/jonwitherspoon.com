@@ -578,10 +578,10 @@ add(1126, D1, "Tags, groups and cost", "Which two statements about resource grou
   "The limit is 800 resources of one resource type in a resource group, not 800 in total, and some types are exempt. A subscription can hold up to 980 resource groups.",
   "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits");
 add(1127, D1, "Tags, groups and cost", "Which two statements about locks and deployment history are true?",
-  ["Up to 20 management locks can be set on one scope", "Old deployment history entries are deleted automatically near 800 and the resources stay"],
-  ["Up to 200 management locks can be set on one scope, and each lock covers its child scopes too", "A deployment fails with an error as soon as the history holds 800 entries", "Deleting a deployment history entry also deletes the resources it created"],
-  "A scope can hold up to 20 management locks. When a resource group nears 800 deployments, older ones are removed from the history automatically, and removing an entry never touches the resources.",
-  "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits");
+  ["Up to 20 management locks can be set on one scope", "Deployment history is trimmed automatically above 700 entries, and the resources stay"],
+  ["Up to 200 management locks can be set on one scope, and each lock covers its child scopes too", "Deployment history is never trimmed, so it has to be cleared by hand before it reaches 800 entries", "Deleting a deployment history entry also deletes the resources it created"],
+  "A scope can hold up to 20 management locks. Resource Manager deletes older deployments from the history when it passes 700, down to 600, and deleting an entry never touches the resources. A scope that is already at 800 fails its next deployment.",
+  "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deployment-history-deletions");
 add(1128, D1, "Tags, groups and cost", "A subscription is on a Microsoft Customer Agreement. Contoso turns on tag inheritance in Cost Management so that resource group tags appear in cost reports. What happens to the tags on the resources themselves?",
   ["Nothing, as the tags are added to the cost data only"],
   ["The tags are copied onto each resource and stay after the setting is turned off", "The tags are copied onto each resource, but only for resources created after the setting", "The tags are copied onto the resources and can then be used in Azure Policy conditions"],
