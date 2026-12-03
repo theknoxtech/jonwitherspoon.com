@@ -23,6 +23,7 @@ from docx.shared import Pt
 
 FIXED_TIME = datetime(2026, 11, 25, 0, 0, 0)
 ZIP_TIME = (2026, 11, 25, 0, 0, 0)
+PORTAL_LABEL_PATTERN = re.compile(r"Portal:|No portal route:?")
 LINK_PATTERN = re.compile(r"\[([^\]]+)\]\((https://[^)\s]+)\)|(https://[^\s<>\"']+)")
 TABLE_DIVIDER = re.compile(r"^:?-{3,}:?$")
 NUMBERED = re.compile(r"^\d+\.\s")
@@ -212,10 +213,28 @@ def render_study_plan(markdown_path: Path, output_path: Path) -> None:
     save_deterministic(document, Path(output_path))
 
 
+def add_portal(document: DocumentObject, text: str, style: str = "Normal") -> None:
+    """Add a paragraph with a bold leading label, then the text.
+
+    Text that already starts with "Portal:" or "No portal route" keeps that label (made
+    bold); any other text gets "Portal: " added in front.
+    """
+    paragraph = document.add_paragraph(style=style)
+    label = PORTAL_LABEL_PATTERN.match(text)
+    if label:
+        paragraph.add_run(label.group(0)).bold = True
+        text = text[label.end():]
+    else:
+        paragraph.add_run("Portal: ").bold = True
+    add_inline(paragraph, text)
+
+
 def add_steps(document: DocumentObject, steps: List[Any]) -> None:
-    """Add lab steps: prose as bullets, commands in monospace."""
+    """Add lab steps: prose as bullets, commands in monospace, portal routes as labelled paragraphs."""
     for step in steps:
-        if isinstance(step, dict):
+        if isinstance(step, dict) and "portal" in step:
+            add_portal(document, step["portal"])
+        elif isinstance(step, dict):
             add_code(document, step["cmd"])
         else:
             add_text(document, step, "List Bullet")
@@ -243,6 +262,8 @@ def add_lab(document: DocumentObject, lab: Dict[str, Any]) -> None:
     for pair in lab["brk"]:
         add_text(document, "Symptom: " + pair["sym"], "List Bullet")
         add_text(document, "Cause: " + pair["cause"])
+        if pair.get("portal"):
+            add_portal(document, pair["portal"])
     document.add_heading("Fix it", 2)
     for pair in lab["brk"]:
         add_text(document, "For: " + pair["sym"], "List Bullet")
