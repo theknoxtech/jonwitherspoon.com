@@ -1,4 +1,4 @@
-**Status:** Proposed. Written 2026-11-22, not started. Needs Jon's approval before any work.
+**Status:** In progress on branch plan/astro-7-upgrade. Approved by Jon 2026-12-03.
 
 # Upgrade Astro 6 to Astro 7
 
