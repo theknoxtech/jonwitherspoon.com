@@ -2140,9 +2140,9 @@ add(4042, D4, "NSGs and ASGs", "What priority range can you use for a custom NSG
   "Custom rules use priorities from 100 to 4096. The lower number is evaluated first, and the defaults sit at 65000 and above.",
   "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview");
 add(4043, D4, "NSGs and ASGs", "Which two statements about application security groups are true?",
-  ["All NICs in an ASG must be in one VNet", "A rule's source and destination ASGs share one VNet"],
-  ["One rule can list several ASGs as its source address", "An ASG can hold NICs from several peered VNets at once", "An ASG filters traffic without any rule in an NSG at all"],
-  "All NICs in an ASG must be in the same VNet, and source and destination ASGs in one rule must be in the same VNet. A single rule cannot hold several ASGs.",
+  ["All NICs in an ASG must be in one VNet", "One rule can list several ASGs as its source address"],
+  ["An ASG can hold NICs from several peered VNets at once", "An ASG filters traffic without any rule in an NSG at all", "A rule can use an ASG as a destination but never as a source"],
+  "All NICs in an ASG must be in the same VNet. A single rule can list several ASGs as its source or its destination, up to 10 of each.",
   "https://learn.microsoft.com/en-us/azure/virtual-network/application-security-groups");
 add(4044, D4, "Network Watcher", "New NSG flow logs can no longer be created. Which logs replace them?",
   ["VNet flow logs"],
