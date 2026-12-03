@@ -361,12 +361,12 @@ add(3080, D3, "VM encryption and availability", "Which two az vm create paramete
 add(3081, D3, "App Service and slots", "What is the maximum number of instances you can scale out to on a Basic plan?",
   ["3"],
   ["1", "5", "10"],
-  "Scale-out maximums are Basic 3, Standard 10, Premium 30 and Isolated 100.",
+  "Scale-out maximums are Basic 3, Standard 10, Premium 20 on v1 and 30 on v2, v3 and v4, and Isolated 100.",
   "https://learn.microsoft.com/en-us/azure/app-service/manage-scale-up");
 add(3082, D3, "App Service and slots", "A web app must run on 50 instances. Which pricing tier can do this?",
   ["Isolated"],
   ["Basic", "Standard", "Premium"],
-  "Premium stops at 30 instances, Standard at 10 and Basic at 3. Isolated, with an App Service Environment, goes to 100.",
+  "Premium stops at 30 instances (20 on Premium v1), Standard at 10 and Basic at 3. Isolated, with an App Service Environment, goes to 100.",
   "https://learn.microsoft.com/en-us/azure/app-service/manage-scale-up");
 add(3084, D3, "App Service and slots", "You scale out an App Service plan that hosts three apps. Which statement is true?",
   ["It applies in seconds to all apps in the plan"],
@@ -540,3 +540,18 @@ addo(3133, D3, "Containers", "You deploy a container app in a new subscription w
   [],
   "The CLI extension and both providers must be ready before az containerapp up can create the environment and the app.",
   "https://learn.microsoft.com/en-us/azure/container-apps/get-started");
+add(3134, D3, "ARM and Bicep", "Which two limits apply to an ARM template?",
+  ["A template can define up to 800 resources, counting each copy", "A template can be up to 4 MB in size"],
+  ["A template can have up to 1,000 parameters and 1,000 variables, which nested templates cannot raise", "A template can return up to 256 outputs", "A template can be up to 40 MB, but the request is limited to 4 MB"],
+  "A template can have 256 parameters, 256 variables, 800 resources (copy count included) and 64 outputs, and can be up to 4 MB. Nested or linked templates can go past some of these limits, and several values can be combined into one object.",
+  "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits");
+add(3135, D3, "VM encryption and availability", "A subscription has room under Total Regional vCPUs in East US, but a Standard DSv5 VM deployment there fails with a quota error. What is the most likely cause?",
+  ["The Standard DSv5 Family vCPUs quota in East US is used up"],
+  ["The subscription reached its limit of resource groups, so no new VM can be added", "Quota counts per resource group, and the group of the VM has no vCPUs left to use", "The VM size is not allowed in a subscription that has regional vCPU room left"],
+  "Regional vCPU limits and per-family vCPU limits are enforced separately, so a deployment can fail on the family limit while the regional total still has room. Check the rows with az vm list-usage and request a quota increase for the family.",
+  "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits");
+add(3136, D3, "Scale sets and autoscale", "Which two statements about VM count limits are true?",
+  ["An availability set can hold up to 200 VMs", "A scale set can hold up to 1,000 VMs"],
+  ["A scale set built on a custom image can also hold up to 1,000 VMs, with no lower limit", "An availability set can hold up to 20 VMs, one for each update domain", "A scale set is capped at 100 VMs in every case"],
+  "An availability set holds up to 200 VMs. A scale set holds up to 1,000 VMs, or 600 when it is built on a custom image.",
+  "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits");

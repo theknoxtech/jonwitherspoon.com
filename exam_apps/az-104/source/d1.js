@@ -572,3 +572,23 @@ add(1125, D1, "Tags, groups and cost", "Which two statements about moving resour
   ["A single move can carry up to 8,000 resources", "A ReadOnly lock on the source does not block the move", "The move works across tenants if the user is Global Administrator"],
   "A subscription move stays in one tenant, and moves are limited to 800 resources. A resource group cannot move, and a ReadOnly lock blocks the move.",
   "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/move-resource-group-and-subscription");
+add(1126, D1, "Tags, groups and cost", "Which two statements about resource group limits are true?",
+  ["A resource group can hold up to 800 resources of one type, and a few types can exceed that", "A subscription can hold up to 980 resource groups"],
+  ["A resource group can hold at most 800 resources in total, whatever their types, and no type can exceed it", "A subscription can hold up to 100 resource groups unless support raises the limit", "A resource group can hold up to 50 resources of one type"],
+  "The limit is 800 resources of one resource type in a resource group, not 800 in total, and some types are exempt. A subscription can hold up to 980 resource groups.",
+  "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits");
+add(1127, D1, "Tags, groups and cost", "Which two statements about locks and deployment history are true?",
+  ["Up to 20 management locks can be set on one scope", "Old deployment history entries are deleted automatically near 800 and the resources stay"],
+  ["Up to 200 management locks can be set on one scope, and each lock covers its child scopes too", "A deployment fails with an error as soon as the history holds 800 entries", "Deleting a deployment history entry also deletes the resources it created"],
+  "A scope can hold up to 20 management locks. When a resource group nears 800 deployments, older ones are removed from the history automatically, and removing an entry never touches the resources.",
+  "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits");
+add(1128, D1, "Tags, groups and cost", "A subscription is on a Microsoft Customer Agreement. Contoso turns on tag inheritance in Cost Management so that resource group tags appear in cost reports. What happens to the tags on the resources themselves?",
+  ["Nothing, as the tags are added to the cost data only"],
+  ["The tags are copied onto each resource and stay after the setting is turned off", "The tags are copied onto each resource, but only for resources created after the setting", "The tags are copied onto the resources and can then be used in Azure Policy conditions"],
+  "Tag inheritance in Cost Management applies subscription and resource group tags to the usage records of child resources. The resources keep their own tags, and Azure Policy cannot see the inherited ones. To put tags on the resources, use Azure Policy. The setting needs an Enterprise Agreement, Microsoft Customer Agreement or Partner Agreement billing account, and takes 8 to 24 hours to show.",
+  "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/enable-tag-inheritance");
+add(1129, D1, "Tags, groups and cost", "Which two statements about Azure resource names are true?",
+  ["Most names cannot be changed after creation", "A web app name must be unique across Azure, as it is part of its default DNS name"],
+  ["A virtual network name must be unique across all of Azure, because it forms part of a public DNS name", "A subnet name must be unique within the resource group, not just within its virtual network", "Most names can be changed after creation, so put the environment and region in the name"],
+  "Most Azure resource names are fixed at creation, so use tags for details that change. A name must be unique within its scope: global for resources with a public DNS name (web apps, storage accounts), the resource group for resources such as virtual networks, and the parent resource for children such as subnets.",
+  "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-naming");

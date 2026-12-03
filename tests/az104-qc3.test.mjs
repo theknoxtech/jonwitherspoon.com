@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
 
-// QC round 3 (full 456-question bank): bank quality, draws, restore edge cases, storage failures, Word files.
+// QC round 3 (full 468-question bank): bank quality, draws, restore edge cases, storage failures, Word files.
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
 const html = readFileSync(join(repo, 'exam_apps/az-104/index.html'), 'utf8');
 
@@ -27,10 +27,10 @@ const MARKERS = /unverified|not verified|\bTODO\b|\bTBD\b|FIXME|\bXXX\b|verify (
 
 test('QC3 bank: counts, weights, unique ids and stems, links, markers', () => {
     const { __Q: Q } = loadData();
-    assert.equal(Q.length, 456);
+    assert.equal(Q.length, 468);
     const counts = [0, 0, 0, 0, 0, 0];
     for (const q of Q) counts[q.d]++;
-    assert.deepEqual(counts.slice(1), [113, 86, 105, 86, 66]);
+    assert.deepEqual(counts.slice(1), [117, 88, 108, 89, 66]);
     const target = [0.24, 0.19, 0.24, 0.19, 0.14];
     counts.slice(1).forEach((n, i) => assert.ok(Math.abs(n / Q.length - target[i]) < 0.03, `weight D${i + 1}: ${n / Q.length}`));
     assert.equal(new Set(Q.map((q) => q.id)).size, Q.length);

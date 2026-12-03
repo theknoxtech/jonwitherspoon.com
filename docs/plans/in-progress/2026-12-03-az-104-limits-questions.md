@@ -17,18 +17,18 @@
 |---|---|---|---|
 | 1 | D1 | Resource groups | 800 resources of one type per resource group (some types exceed it); 980 resource groups per subscription |
 | 2 | D1 | Locks and deployment history | 20 management locks per scope; 800 deployments kept per resource group, older ones are deleted automatically (the resources are not affected) |
-| 3 | D1 | ARM templates | 256 parameters, 256 variables, 800 resources, 64 outputs, 4 MB template size; nested or linked templates to go past them |
+| 3 | D3 | ARM templates (topic "ARM and Bicep", where the bank keeps its other template questions) | 256 parameters, 256 variables, 800 resources, 64 outputs, 4 MB template size; nested or linked templates to go past them |
 | 4 | D2 | Storage accounts | 250 storage accounts per region per subscription (1,000 by request); 5 PiB default capacity |
-| 5 | D3 | VM quotas | Default 20 vCPUs per region and per VM series on a new subscription; raised with a quota request, not by changing the VM |
+| 5 | D3 | VM quotas | Regional total vCPUs and per-series vCPUs are enforced separately, so a deployment can fail on the series while the region has room. The default of 20 is not used, because defaults vary by offer type |
 | 6 | D3 | Availability sets and scale sets | 200 VMs per availability set; 1,000 VMs per scale set, 600 with a custom image |
 | 7 | D4 | Virtual networks | 1,000 virtual networks per region; 650 peerings per network; 3,000 subnets per network |
 | 8 | D4 | NSGs, route tables | 2,000 rules per NSG; 1,000 routes per route table; 600 route tables |
-| 9 | D4 | Application security groups | 20 ASGs per NIC IP configuration; 10 ASGs in one rule's source or destination |
+| 9 | D4 | Application security groups | 20 ASGs per NIC IP configuration. The 10-per-rule limit is left out on purpose: question 4043 says a rule cannot hold several ASGs, which Learn contradicts (see Open items) |
 | 10 | D1 | Tag inheritance in Cost Management | Cost Management tag inheritance copies resource group and subscription tags onto cost data only, not onto the resources; Azure Policy is still needed to put tags on resources (the contrast with question 1023) |
 | 11 | D1 | Resource name scope and permanence | Most names cannot be changed after creation; unique globally for resources with a public endpoint (storage account, web app), per resource group (virtual network), or inside the parent (subnet) |
 | 12 | D2 | Storage account names | 3 to 24 characters, lowercase letters and digits only, globally unique. Checked against the Learn page "Naming rules and restrictions for Azure resources" before writing, since the Cloud Adoption Framework page does not state it |
 
-Question ids continue each file's numbering (D1 from 1126, D2 from 2087, D3 from 3134 or the next free number, D4 from 4087). The builder rejects duplicate ids.
+Question ids continue each file's numbering (D1 from 1126, D2 from 2087, D3 from 3134, D4 from 4087). The builder rejects duplicate ids.
 
 ## Wording fix to an existing question
 
@@ -38,7 +38,7 @@ Question 3081 (and the sentence in 3082's explanation) says Premium scales out t
 
 1. Cut `plan/az-104-limits-questions` from `dev`.
 2. Write the 12 questions and the wording fix (failing test first: the bank-count test).
-3. Update the tests this change breaks, as the approved plan allows: `tests/az104-qc.test.mjs` and `tests/az104-qc3.test.mjs` pin 456 questions and the domain counts `[113, 86, 105, 86, 66]`; they become 468 and `[118, 88, 107, 89, 66]`.
+3. Update the tests this change breaks, as the approved plan allows: `tests/az104-qc.test.mjs` and `tests/az104-qc3.test.mjs` pin 456 questions and the domain counts `[113, 86, 105, 86, 66]`; they become 468 and `[117, 88, 108, 89, 66]`.
 4. Rebuild `exam_apps/az-104/index.html` with `build.mjs` (it checks ids, answers and links).
 5. Run the whole suite; independent security review run; then merge into `dev`.
 
@@ -51,3 +51,7 @@ Question 3081 (and the sentence in 3082's explanation) says Premium scales out t
 ## Done when
 
 The bank has 468 questions, every new answer matches the page, the full suite passes, the review run is recorded in `docs/security/reviews/`, and the change is on `dev`.
+
+## Open items found while building
+
+- **Question 4043 is probably wrong.** It marks "One rule can list several ASGs as its source address" as false and says "A single rule cannot hold several ASGs". The Learn limits table says up to 10 application security groups can be referenced as source or destination in one rule, and the API takes a list. Fixing 4043 goes beyond this plan, so it waits for Jon's approval.
