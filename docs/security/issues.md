@@ -6,7 +6,7 @@ Every finding gets a row with an ID that is never reused. Status values: Open, F
 |---|---|---|---|---|---|---|---|
 | [ ] | SEC-001 | Low | Fixed, awaiting check | 1 | exam_apps/md102-handoff.md | Handoff note removed from the history before the first push (rewrite 2026-11-18, Jon approved); the artifact link remains in exam_apps/md-102/CLAUDE.md by Jon decision | |
 | [ ] | SEC-002 | Info | Logged for later | 1 | docs/pipeline build notes | Local `/Users/...` paths in run records | |
-| [ ] | SEC-003 | Low | Logged for later | 1 | cve/report-2.md; articles/[slug].astro | Astro advisory exception says "no image pipeline", but sharp now processes blog images | |
+| [ ] | SEC-003 | Low | Fixed, awaiting check | 1 | cve/report-2.md; articles/[slug].astro | Astro advisory exception says "no image pipeline", but sharp now processes blog images | |
 | [ ] | SEC-004 | Low | Logged for later | 1 | src/lib/articles.js | Article markup guard misses unquoted img src, javascript: links, iframes; CSP is the backstop | |
 | [ ] | SEC-005 | Low | Logged for later | 1 | src/data/site.json:180,187 | http:// CompTIA verify links | |
 | [ ] | SEC-006 | Info | Logged for later | 1 | deploy.yml; dev site | PR previews and dev site are public, with placeholders and (for previews) no noindex | |
@@ -24,3 +24,5 @@ Every finding gets a row with an ID that is never reused. Status values: Open, F
 | [ ] | SEC-018 | Info | Logged for later | az-104-portal-steps run 1 | docs/pipeline/2026-12-02-az-104-portal-steps/build/backend-dev-B1.md | Local Windows path with the account name in a run note; same class as SEC-002 and SEC-016; no secret | |
 | [ ] | SEC-019 | Info | Logged for later | az-104-portal-steps run 1 | docs/study/az-104/labs.json lab 11 (load balancer portal step), lab 5 (credentials file step) | Lab 11 portal text builds an internet-facing load balancer (port 80 only) with no same-day teardown note, unlike lab 8; lab 5 key in a root-only credentials file mirrors the CLI step; not unsafe | |
 | [ ] | SEC-020 | Info | Logged for later | az-104-portal-steps run 1 | tests/az104-portal.test.mjs, tests/az104-portal-qc.test.mjs | 5 python-docx tests skip silently without AZ104_PYTHON, so a plain run looks fully green; assurance gap only | |
+| [ ] | SEC-021 | Info | Logged for later | astro-7-upgrade run 1 | deploy.yml setup-node steps; package.json engines | Runner could resolve Node "22" to a cached 22.x older than Astro 7's floor (22.23.4); npm ci only warns, so the build would fail rather than ship insecure code; fix with check-latest: true or a pinned patch version | |
+| [ ] | SEC-022 | Critical | Fixed, awaiting check | astro-7-upgrade run 1 | package.json, package-lock.json | The 12 Dependabot alerts on astro, sharp and esbuild (1 critical, 3 high, 5 medium, 3 low), cleared by Astro 7.4.14 and sharp 0.35.6; npm audit reports 0 | |
