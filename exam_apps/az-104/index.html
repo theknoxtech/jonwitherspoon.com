@@ -896,6 +896,26 @@ add(1125, D1, "Tags, groups and cost", "Which two statements about moving resour
   ["A single move can carry up to 8,000 resources", "A ReadOnly lock on the source does not block the move", "The move works across tenants if the user is Global Administrator"],
   "A subscription move stays in one tenant, and moves are limited to 800 resources. A resource group cannot move, and a ReadOnly lock blocks the move.",
   "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/move-resource-group-and-subscription");
+add(1126, D1, "Tags, groups and cost", "Which two statements about resource group limits are true?",
+  ["A resource group can hold up to 800 resources of one type, and a few types can exceed that", "A subscription can hold up to 980 resource groups"],
+  ["A resource group can hold at most 800 resources in total, whatever their types, and no type can exceed it", "A subscription can hold up to 100 resource groups unless support raises the limit", "A resource group can hold up to 50 resources of one type"],
+  "The limit is 800 resources of one resource type in a resource group, not 800 in total, and some types are exempt. A subscription can hold up to 980 resource groups.",
+  "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits");
+add(1127, D1, "Tags, groups and cost", "Which two statements about locks and deployment history are true?",
+  ["Up to 20 management locks can be set on one scope", "Deployment history is trimmed automatically above 700 entries, and the resources stay"],
+  ["Up to 200 management locks can be set on one scope, and each lock covers its child scopes too", "Deployment history is never trimmed, so it has to be cleared by hand before it reaches 800 entries", "Deleting a deployment history entry also deletes the resources it created"],
+  "A scope can hold up to 20 management locks. Resource Manager deletes older deployments from the history when it passes 700, down to 600, and deleting an entry never touches the resources. A scope that is already at 800 fails its next deployment.",
+  "https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deployment-history-deletions");
+add(1128, D1, "Tags, groups and cost", "A subscription is on a Microsoft Customer Agreement. Contoso turns on tag inheritance in Cost Management so that resource group tags appear in cost reports. What happens to the tags on the resources themselves?",
+  ["Nothing, as the tags are added to the cost data only"],
+  ["The tags are copied onto each resource and stay after the setting is turned off", "The tags are copied onto each resource, but only for resources created after the setting", "The tags are copied onto the resources and can then be used in Azure Policy conditions"],
+  "Tag inheritance in Cost Management applies subscription and resource group tags to the usage records of child resources. The resources keep their own tags, and Azure Policy cannot see the inherited ones. To put tags on the resources, use Azure Policy. The setting needs an Enterprise Agreement, Microsoft Customer Agreement or Partner Agreement billing account, and takes 8 to 24 hours to show.",
+  "https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/enable-tag-inheritance");
+add(1129, D1, "Tags, groups and cost", "Which two statements about Azure resource names are true?",
+  ["Most names cannot be changed after creation", "A web app name must be unique across Azure, as it is part of its default DNS name"],
+  ["A virtual network name must be unique across all of Azure, because it forms part of a public DNS name", "A subnet name must be unique within the resource group, not just within its virtual network", "Most names can be changed after creation, so put the environment and region in the name"],
+  "Most Azure resource names are fixed at creation, so use tags for details that change. A name must be unique within its scope: global for resources with a public DNS name (web apps, storage accounts), the resource group for resources such as virtual networks, and the parent resource for children such as subnets.",
+  "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-naming");
 
 // Domain 2: Implement and manage storage (ids 2001-2086)
 add(2001, D2, "Storage redundancy", "Contoso needs a storage account that copies data synchronously across three or more availability zones in one region. Which redundancy option should you choose?",
@@ -1333,6 +1353,16 @@ add(2086, D2, "Blob storage tiers and lifecycle", "Contoso wants to move blobs i
   ["Premium accounts can use cool but not archive", "Premium accounts can use archive but not cool", "Premium accounts can tier when versioning is on"],
   "Blobs in a premium block blob account cannot be moved between access tiers.",
   "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview");
+add(2087, D2, "Storage accounts", "Which two default limits apply to storage accounts?",
+  ["250 storage accounts per region per subscription", "5 PiB of capacity for one account"],
+  ["1,000 storage accounts per region per subscription, with no way to raise it", "5 TiB of capacity for one account, raised only by moving to a premium account", "20 storage accounts per subscription across all regions"],
+  "By default a subscription can hold 250 storage accounts with standard endpoints per region (1,000 by request), and one account holds 5 PiB. Containers, blobs, shares, tables and queues are not limited in number.",
+  "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits");
+add(2088, D2, "Storage accounts", "A deployment script creates a storage account named Contoso-Data01 and fails with AccountNameInvalid. Which rules must the name meet?",
+  ["3 to 24 characters, lowercase letters and digits only, unique across all of Azure"],
+  ["3 to 63 characters, lowercase letters, digits and hyphens, unique within the storage account's resource group", "1 to 24 characters, letters of any case and digits, unique within the subscription", "3 to 24 characters, lowercase letters, digits and hyphens, unique within the region"],
+  "Storage account names are 3 to 24 characters of lowercase letters and digits, and must be unique across Azure. Hyphens and uppercase letters are not allowed. Container and share names follow different rules (3 to 63 characters, with hyphens).",
+  "https://learn.microsoft.com/en-us/azure/storage/common/storage-account-overview");
 
 // Domain 3: Deploy and manage Azure compute resources (ids 3001-3133)
 add(3001, D3, "ARM and Bicep", "You exported a resource group to main.json and now need a Bicep file. Which command should you run?",
@@ -1697,12 +1727,12 @@ add(3080, D3, "VM encryption and availability", "Which two az vm create paramete
 add(3081, D3, "App Service and slots", "What is the maximum number of instances you can scale out to on a Basic plan?",
   ["3"],
   ["1", "5", "10"],
-  "Scale-out maximums are Basic 3, Standard 10, Premium 30 and Isolated 100.",
+  "Scale-out maximums are Basic 3, Standard 10, Premium 20 on v1 and 30 on v2, v3 and v4, and Isolated 100.",
   "https://learn.microsoft.com/en-us/azure/app-service/manage-scale-up");
 add(3082, D3, "App Service and slots", "A web app must run on 50 instances. Which pricing tier can do this?",
   ["Isolated"],
   ["Basic", "Standard", "Premium"],
-  "Premium stops at 30 instances, Standard at 10 and Basic at 3. Isolated, with an App Service Environment, goes to 100.",
+  "Premium stops at 30 instances (20 on Premium v1), Standard at 10 and Basic at 3. Isolated, with an App Service Environment, goes to 100.",
   "https://learn.microsoft.com/en-us/azure/app-service/manage-scale-up");
 add(3084, D3, "App Service and slots", "You scale out an App Service plan that hosts three apps. Which statement is true?",
   ["It applies in seconds to all apps in the plan"],
@@ -1876,6 +1906,21 @@ addo(3133, D3, "Containers", "You deploy a container app in a new subscription w
   [],
   "The CLI extension and both providers must be ready before az containerapp up can create the environment and the app.",
   "https://learn.microsoft.com/en-us/azure/container-apps/get-started");
+add(3134, D3, "ARM and Bicep", "Which two limits apply to an ARM template?",
+  ["A template can define up to 800 resources, counting each copy", "A template can be up to 4 MB in size"],
+  ["A template can have up to 1,000 parameters and 1,000 variables, which nested templates cannot raise", "A template can return up to 256 outputs", "A template can be up to 40 MB, but the request is limited to 4 MB"],
+  "A template can have 256 parameters, 256 variables, 800 resources (copy count included) and 64 outputs, and can be up to 4 MB. Nested or linked templates can go past some of these limits, and several values can be combined into one object.",
+  "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits");
+add(3135, D3, "VM encryption and availability", "A subscription has room under Total Regional vCPUs in East US, but a Standard DSv5 VM deployment there fails with a quota error. What is the most likely cause?",
+  ["The Standard DSv5 Family vCPUs quota in East US is used up"],
+  ["The subscription reached its limit of resource groups, so no new VM can be added", "Quota counts per resource group, and the group of the VM has no vCPUs left to use", "The VM size is not allowed in a subscription that has regional vCPU room left"],
+  "Regional vCPU limits and per-family vCPU limits are enforced separately, so a deployment can fail on the family limit while the regional total still has room. Check the rows with az vm list-usage and request a quota increase for the family.",
+  "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits");
+add(3136, D3, "Scale sets and autoscale", "Which two statements about VM count limits are true?",
+  ["An availability set can hold up to 200 VMs", "A scale set can hold up to 1,000 VMs"],
+  ["A scale set built on a custom image can also hold up to 1,000 VMs, with no lower limit", "An availability set can hold up to 20 VMs, one for each update domain", "A scale set is capped at 100 VMs in every case"],
+  "An availability set holds up to 200 VMs. A scale set holds up to 1,000 VMs, or 600 when it is built on a custom image.",
+  "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits");
 
 // Domain 4: Implement and manage virtual networking (ids 4001-4086)
 add(4001, D4, "VNets and subnets", "How many usable IP addresses does a /29 subnet in Azure have?",
@@ -2095,9 +2140,9 @@ add(4042, D4, "NSGs and ASGs", "What priority range can you use for a custom NSG
   "Custom rules use priorities from 100 to 4096. The lower number is evaluated first, and the defaults sit at 65000 and above.",
   "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview");
 add(4043, D4, "NSGs and ASGs", "Which two statements about application security groups are true?",
-  ["All NICs in an ASG must be in one VNet", "A rule's source and destination ASGs share one VNet"],
-  ["One rule can list several ASGs as its source address", "An ASG can hold NICs from several peered VNets at once", "An ASG filters traffic without any rule in an NSG at all"],
-  "All NICs in an ASG must be in the same VNet, and source and destination ASGs in one rule must be in the same VNet. A single rule cannot hold several ASGs.",
+  ["All NICs in an ASG must be in one VNet", "One rule can list several ASGs as its source address"],
+  ["An ASG can hold NICs from several peered VNets at once", "An ASG filters traffic without any rule in an NSG at all", "A rule can use an ASG as a destination but never as a source"],
+  "All NICs in an ASG must be in the same VNet. A single rule can list several ASGs as its source or its destination, up to 10 of each.",
   "https://learn.microsoft.com/en-us/azure/virtual-network/application-security-groups");
 add(4044, D4, "Network Watcher", "New NSG flow logs can no longer be created. Which logs replace them?",
   ["VNet flow logs"],
@@ -2314,6 +2359,26 @@ add(4086, D4, "Network Watcher", "You need all rules from the NIC NSG and the su
   ["NSG flow logs for the subnet", "Connection monitor test group", "IP flow verify on each port"],
   "Effective security rules aggregates the NIC NSG, the subnet NSG and admin rules for one NIC, and lets you download the list as CSV.",
   "https://learn.microsoft.com/en-us/azure/network-watcher/effective-security-rules-overview");
+add(4087, D4, "VNets and subnets", "Which two limits apply to Azure Resource Manager virtual networks?",
+  ["1,000 virtual networks per region in a subscription", "650 peerings for one virtual network"],
+  ["100 virtual networks per region in a subscription, as in the classic deployment model", "50 peerings for one virtual network, whatever the gateway setup", "300 subnets in one virtual network, whatever the address space"],
+  "A region of a subscription can hold 1,000 virtual networks, and one network can have 650 peerings and 3,000 subnets. The figure of 100 virtual networks is the classic deployment model limit.",
+  "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits");
+add(4088, D4, "NSGs and ASGs", "Which two limits apply to network security groups and route tables in Azure Resource Manager?",
+  ["Up to 2,000 rules in one network security group", "Up to 1,000 routes in one route table"],
+  ["Up to 200 rules in one network security group, which support can raise to 1,000", "Up to 100 routes in one route table, for every deployment model", "Up to 10 network security groups in one subscription"],
+  "One network security group holds up to 2,000 rules, and the default rules count toward that. One route table holds up to 1,000 routes. The 200 and 1,000 rule figures are classic deployment model limits.",
+  "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits");
+add(4089, D4, "NSGs and ASGs", "What is the maximum number of application security groups that one IP configuration on a network interface can belong to?",
+  ["Up to 20"],
+  ["Only one at a time", "Up to 5", "Up to 100"],
+  "One IP configuration on a network interface can belong to up to 20 application security groups. A region of a subscription can hold up to 3,000 application security groups.",
+  "https://learn.microsoft.com/en-us/azure/virtual-network/application-security-groups");
+add(4090, D4, "NSGs and ASGs", "What is the maximum number of application security groups that one network security group rule can reference as its source or its destination?",
+  ["Up to 10"],
+  ["Only one", "Up to 3", "Up to 20"],
+  "One rule can reference up to 10 application security groups as its source or its destination. The 20 in the neighbouring limit is how many groups one IP configuration on a network interface can belong to.",
+  "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits");
 
 // Domain 5: Monitor and maintain Azure resources (ids 5001-5066)
 add(5001, D5, "Azure Monitor metrics and logs", "For how long does Azure Monitor keep platform metrics?",

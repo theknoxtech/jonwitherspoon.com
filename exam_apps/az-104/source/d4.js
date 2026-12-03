@@ -216,9 +216,9 @@ add(4042, D4, "NSGs and ASGs", "What priority range can you use for a custom NSG
   "Custom rules use priorities from 100 to 4096. The lower number is evaluated first, and the defaults sit at 65000 and above.",
   "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview");
 add(4043, D4, "NSGs and ASGs", "Which two statements about application security groups are true?",
-  ["All NICs in an ASG must be in one VNet", "A rule's source and destination ASGs share one VNet"],
-  ["One rule can list several ASGs as its source address", "An ASG can hold NICs from several peered VNets at once", "An ASG filters traffic without any rule in an NSG at all"],
-  "All NICs in an ASG must be in the same VNet, and source and destination ASGs in one rule must be in the same VNet. A single rule cannot hold several ASGs.",
+  ["All NICs in an ASG must be in one VNet", "One rule can list several ASGs as its source address"],
+  ["An ASG can hold NICs from several peered VNets at once", "An ASG filters traffic without any rule in an NSG at all", "A rule can use an ASG as a destination but never as a source"],
+  "All NICs in an ASG must be in the same VNet. A single rule can list several ASGs as its source or its destination, up to 10 of each.",
   "https://learn.microsoft.com/en-us/azure/virtual-network/application-security-groups");
 add(4044, D4, "Network Watcher", "New NSG flow logs can no longer be created. Which logs replace them?",
   ["VNet flow logs"],
@@ -435,3 +435,23 @@ add(4086, D4, "Network Watcher", "You need all rules from the NIC NSG and the su
   ["NSG flow logs for the subnet", "Connection monitor test group", "IP flow verify on each port"],
   "Effective security rules aggregates the NIC NSG, the subnet NSG and admin rules for one NIC, and lets you download the list as CSV.",
   "https://learn.microsoft.com/en-us/azure/network-watcher/effective-security-rules-overview");
+add(4087, D4, "VNets and subnets", "Which two limits apply to Azure Resource Manager virtual networks?",
+  ["1,000 virtual networks per region in a subscription", "650 peerings for one virtual network"],
+  ["100 virtual networks per region in a subscription, as in the classic deployment model", "50 peerings for one virtual network, whatever the gateway setup", "300 subnets in one virtual network, whatever the address space"],
+  "A region of a subscription can hold 1,000 virtual networks, and one network can have 650 peerings and 3,000 subnets. The figure of 100 virtual networks is the classic deployment model limit.",
+  "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits");
+add(4088, D4, "NSGs and ASGs", "Which two limits apply to network security groups and route tables in Azure Resource Manager?",
+  ["Up to 2,000 rules in one network security group", "Up to 1,000 routes in one route table"],
+  ["Up to 200 rules in one network security group, which support can raise to 1,000", "Up to 100 routes in one route table, for every deployment model", "Up to 10 network security groups in one subscription"],
+  "One network security group holds up to 2,000 rules, and the default rules count toward that. One route table holds up to 1,000 routes. The 200 and 1,000 rule figures are classic deployment model limits.",
+  "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits");
+add(4089, D4, "NSGs and ASGs", "What is the maximum number of application security groups that one IP configuration on a network interface can belong to?",
+  ["Up to 20"],
+  ["Only one at a time", "Up to 5", "Up to 100"],
+  "One IP configuration on a network interface can belong to up to 20 application security groups. A region of a subscription can hold up to 3,000 application security groups.",
+  "https://learn.microsoft.com/en-us/azure/virtual-network/application-security-groups");
+add(4090, D4, "NSGs and ASGs", "What is the maximum number of application security groups that one network security group rule can reference as its source or its destination?",
+  ["Up to 10"],
+  ["Only one", "Up to 3", "Up to 20"],
+  "One rule can reference up to 10 application security groups as its source or its destination. The 20 in the neighbouring limit is how many groups one IP configuration on a network interface can belong to.",
+  "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits");

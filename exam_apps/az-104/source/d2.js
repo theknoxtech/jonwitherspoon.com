@@ -434,3 +434,13 @@ add(2086, D2, "Blob storage tiers and lifecycle", "Contoso wants to move blobs i
   ["Premium accounts can use cool but not archive", "Premium accounts can use archive but not cool", "Premium accounts can tier when versioning is on"],
   "Blobs in a premium block blob account cannot be moved between access tiers.",
   "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview");
+add(2087, D2, "Storage accounts", "Which two default limits apply to storage accounts?",
+  ["250 storage accounts per region per subscription", "5 PiB of capacity for one account"],
+  ["1,000 storage accounts per region per subscription, with no way to raise it", "5 TiB of capacity for one account, raised only by moving to a premium account", "20 storage accounts per subscription across all regions"],
+  "By default a subscription can hold 250 storage accounts with standard endpoints per region (1,000 by request), and one account holds 5 PiB. Containers, blobs, shares, tables and queues are not limited in number.",
+  "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits");
+add(2088, D2, "Storage accounts", "A deployment script creates a storage account named Contoso-Data01 and fails with AccountNameInvalid. Which rules must the name meet?",
+  ["3 to 24 characters, lowercase letters and digits only, unique across all of Azure"],
+  ["3 to 63 characters, lowercase letters, digits and hyphens, unique within the storage account's resource group", "1 to 24 characters, letters of any case and digits, unique within the subscription", "3 to 24 characters, lowercase letters, digits and hyphens, unique within the region"],
+  "Storage account names are 3 to 24 characters of lowercase letters and digits, and must be unique across Azure. Hyphens and uppercase letters are not allowed. Container and share names follow different rules (3 to 63 characters, with hyphens).",
+  "https://learn.microsoft.com/en-us/azure/storage/common/storage-account-overview");
