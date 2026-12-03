@@ -1,4 +1,5 @@
-**Status:** In progress on branch plan/az-104-limits-questions. Approved by Jon 2026-12-03. Size: Small. Exposure: Public.
+**Status:** Built and merged into dev 2026-12-03 (security review run 1: pass). Not yet released to production.
+**Open items:** [question 4043 (ASG per-rule wording) in the backlog](../backlog.md).
 
 # AZ-104 question bank: add service-limit, naming and tagging questions
 
