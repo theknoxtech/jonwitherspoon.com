@@ -1,46 +1,31 @@
 # jonwitherspoon.com
 
-<!--
-How to use this template. Every project is different, so adapt it to fit:
-- Required, and first: Project Context.
-- Required, values adjusted to fit: Repository, Plans (the plans folder may change).
-- Required, kept verbatim: Security Review Process.
-- Replace with this project's real commands: Build and Execution Commands, Testing &
-  Quality Control. Do not delete these sections; if there are no commands yet, say
-  "None yet" and why, so the global default commands are not assumed.
-- Optional: Project-Specific Rules.
-- Add any sections this project needs (scope, open decisions, architecture notes)
-  after Repository.
-Nothing here loosens a non-negotiable in the global CLAUDE.md.
--->
-
 ## Project Context
-<!-- Required. Claude will not start work until this is filled in. Replace the examples. -->
 - **Core System**: Static personal website for jonwitherspoon.com, built with Astro and hosted on
   Azure Static Web Apps, deployed by GitHub Actions. Also hosts self-contained certification study
-  apps (first one: `md-102/`).
+  apps in `exam_apps/` (`md-102/` and `az-104/`).
 - **Environments**: macOS (primary development), Windows, Azure Static Web Apps (production)
 - **Languages**: Astro, HTML, CSS, JavaScript/TypeScript (Node version pinned in `.node-version`)
 - **Exposure**: Public (reachable from the internet; Critical, High, and Medium findings block a merge)
 
 ## Repository
-<!-- Replace the examples. -->
-- **Remote**: Example - `github.com/CriticalMSP/<repo-name>` (private)
+- **Remote**: `github.com/theknoxtech/jonwitherspoon.com`
 - **Branches**: Every repo has both `main` and `dev`. `main` is the default branch. `main` is created from the initial
   commit; all work happens on `dev` (or on plan branches cut from `dev`).
 - **Merges to `main`**: Only when the repo owner explicitly authorizes it.
 
 ## Build and Execution Commands
-<!-- Replace with this project's real commands. -->
-- Run: `python3 main.py`
-- Install dependencies: `pip install -r requirements.txt`
+- Install dependencies: `npm ci`
+- Dev server: `npm run dev`
+- Build: `npm run build`
+- Preview the build: `npm run preview`
 
 ## Testing & Quality Control
-- Run tests: `pytest`
-- Lint: `ruff check .`
+- Run tests: `npm test` (Node's built-in test runner over `tests/*.test.mjs`)
+- Lint: None yet. No linter or formatter is configured; the global defaults (`pytest`,
+  `ruff`) do not apply to this project.
 
 ## Plans
-<!-- Keep this section; change the plans folder if this project uses another. -->
 Plans live in the repo, in `docs/plans/` unless this project says otherwise,
 named `YYYY-MM-DD-short-topic.md`. A plan's folder shows where it stands;
 its file name never changes, only its folder (moved with `git mv`, with
