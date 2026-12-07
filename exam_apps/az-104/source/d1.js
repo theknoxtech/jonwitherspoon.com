@@ -592,3 +592,8 @@ add(1129, D1, "Tags, groups and cost", "Which two statements about Azure resourc
   ["A virtual network name must be unique across all of Azure, because it forms part of a public DNS name", "A subnet name must be unique within the resource group, not just within its virtual network", "Most names can be changed after creation, so put the environment and region in the name"],
   "Most Azure resource names are fixed at creation, so use tags for details that change. A name must be unique within its scope: global for resources with a public DNS name (web apps, storage accounts), the resource group for resources such as virtual networks, and the parent resource for children such as subnets.",
   "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-naming");
+add(1130, D1, "Azure Policy and locks", "An initiative scope has 20 applicable resources: 10 Compliant, 4 Exempt, 2 Unknown, 3 Non-compliant and 1 Conflicting. What is the compliance percentage?",
+  ["80%, as Exempt and Unknown resources count as compliant"],
+  ["50%, as only the Compliant resources count as compliant in the rollup", "70%, as Unknown resources count in the total but not in the numerator", "85%, as the Conflicting resource also counts as compliant here"],
+  "The percentage is Compliant, Exempt and Unknown resources divided by the total, which includes Compliant, Non-compliant, Unknown, Exempt, Conflicting and Error. Here that is (10 + 4 + 2) / 20 = 80%. Conflicting and Error resources stay in the total but not in the numerator.",
+  "https://learn.microsoft.com/en-us/azure/governance/policy/concepts/compliance-states");
