@@ -1,4 +1,4 @@
-**Status:** In progress on branch plan/az-104-compliance-percentage-question. Approved by Jon 2026-12-07.
+**Status:** Built and merged into dev 2026-12-07 (security review run 1 passed, no findings). Not yet released to production.
 
 # AZ-104 question bank: add a question on the Azure Policy compliance percentage
 
